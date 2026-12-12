@@ -42,3 +42,10 @@ docs/影片/
 
 # 源碼檢測用壓縮檔(scripts/make_scan_bundle.py 產生)
 dist-scan/
+
+# ── 数据文件（一律不传）──
+
+*.csv
+*.xlsx
+*.xls
+*.docx

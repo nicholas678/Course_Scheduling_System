@@ -54,6 +54,20 @@ RELAXABLE_NAMES = {
     "H10": "同班同科目每日節數上限",
 }
 
+# [本地修補] 全英授課(NET 入系統)與英文視為同一科目家族:H10 每日上限合併計算
+# (見 _h10_daily_cap)。全英授課係英文科嘅一節,唔係獨立一科——分開計的話,
+# 同一日可以同時有英文單元 + 全英單元,變相一日兩次英文,違反每日一單元原則。
+_ENGLISH_FAMILY_NAMES = frozenset({"英文", "全英授課"})
+
+# [本地修補] 全英授課「只准單節、唔准黐英文堂成連堂」開關。
+# **必須同配課生成器嘅 --net-single-only 選擇一致**:生成器揀咗 single-only
+# (全英一節、唔入英文連堂)就改 True,否則保持 False。
+# False(預設)= 不限制,全英節可同英文堂相鄰(黐成連堂/三連堂都得);
+# True = 全英單節唔准同同一班英文堂同日相鄰(見 _net_single_only)。
+# 註:H10 上限 cap=1 時,英文+全英本來就唔可以同日出現,呢條約束唔會綁住;
+# 佢係 cap 調高(例如 2)時嘅保險,確保 single-only 語意唔會靜靜雞失效。
+NET_SINGLE_ONLY = False
+
 
 class SolverInputError(Exception):
     """問題描述本身不合法(通常 pre-flight 應先攔下)。"""
@@ -252,18 +266,17 @@ def _build_courses(problem: Problem) -> list[_Course]:
         table = problem.table_of(members[0])
         if table is None:
             raise SolverInputError(f"排課單位「{unit.name}」的班級沒有節次表")
-        # 建群組時會擋節次表不一致,但事後改班級的節次表不會(v1.9.3 起「某些年級幾節不排課」
-        # 靠改班級的節次表,更容易遇到)。群組照第一班的節次表排,別班可能被排進自己不排課的節次。
+        # 上游 v1.9.3:跑班群組各班必須用同一套節次表,否則「同時段」無從定義。
+        # (本地修補檔覆蓋上游時唔可以唔見呢個檢查,故原樣保留。)
         classes = [problem.classes[cid] for cid in unit.class_ids]
         if len({c.period_table_id for c in classes}) > 1:
             names = "、".join(
-                f"{c.name}({problem.tables[c.period_table_id].name})"
-                if c.period_table_id in problem.tables else c.name
+                f"{c.name}({problem.tables[c.period_table_id].name if c.period_table_id in problem.tables else c.name})"
                 for c in classes
             )
             raise SolverInputError(
-                f"跑班群組「{unit.name}」的班級用了不同的節次表:{names}。"
-                "請到「班級」把這幾班改成同一套節次表"
+                f"跑班群組「{unit.name}」的班級用了不同的節次表：{names}。"
+                "請到「班級」把這些班改成同一套節次表"
             )
 
         if unit.is_bundle:
@@ -352,6 +365,7 @@ class _Model:
         self._h3_room()
         self._h4_unavailable()
         self._h10_daily_cap()
+        self._net_single_only()  # [本地修補] NET_SINGLE_ONLY 開關,預設 False 即 no-op
         self._h9_locked()
 
         self._make_teacher_busy()
@@ -379,6 +393,27 @@ class _Model:
             teacher = self.problem.teachers.get(tid)
             if teacher and not self._off("H4", "teacher", tid):
                 cells |= set(teacher.unavailable)
+        # [本地測試修補] 導修科(科目名以「導修」結尾)只准排喺週一/二/四每日最後兩節:
+        # 其餘一般課格位一律列作 forbidden,引擎只能喺准許格位入面自己揀,撞堂由 H1/H2 處理。
+        if any(a.subject_name.endswith("導修") for a in course.assignments):
+            allowed: set[Cell] = set()
+            for wd in (1, 2, 4):
+                allowed |= {s.key for s in course.table.slots_on(wd)[-2:]}
+            cells |= {s.key for s in course.table.slots} - allowed
+        # [本地修補] 全校固定活動科釘死喺指定一格(嗰三格喺節次表已改做一般課,
+        # 活動以真配課入料):智藝薈萃=週三第 13 節、生命教育 / 課外活動=週五第 14 節、
+        # 喁喁語=週五第 15 節。唔釘死的話,引擎會將活動排去其他一般課格位。
+        _PINNED_ACTIVITIES = {
+            "智藝薈萃": (3, 13),
+            "生命教育 / 課外活動": (5, 14),
+            "生命教育": (5, 14),
+            "課外活動": (5, 14),
+            "喁喁語": (5, 15),
+        }
+        for a in course.assignments:
+            pin = _PINNED_ACTIVITIES.get(a.subject_name)
+            if pin is not None:
+                cells |= {s.key for s in course.table.slots if s.key != pin}
         return frozenset(cells)
 
     def _make_lesson_vars(self) -> None:
@@ -604,24 +639,63 @@ class _Model:
             if not self._off("H3", "room", rid):
                 self._resource_by_week(items)
 
+    def _s_first_period_light(self) -> _Penalty:
+        """[本地修補] 每日第一節(每日第一個一般課節次)盡量唔排輕科。
+
+        輕科 = 體育/音樂/視藝/電腦認知/聖經:排咗入第一格就計一個懲罰項,
+        等引擎盡量將第一節留俾主科。只係軟約束:真係避唔開嗰陣照排,
+        唔會令成個求解失敗。
+        """
+        avoid = {"體育", "音樂", "視藝", "電腦認知", "聖經"}
+        terms: list[cp_model.IntVar] = []
+        for cls in self.problem.classes.values():
+            table = self.problem.tables[cls.period_table_id]
+            cis = self._courses_of_class(cls.id)
+            for weekday in range(1, table.num_weekdays + 1):
+                day = table.slots_on(weekday)
+                if not day:
+                    continue
+                first = day[0].key
+                for ci in cis:
+                    course = self.courses[ci]
+                    if any(a.subject_name in avoid for a in course.assignments):
+                        terms.append(self.occ[(ci, first)])
+        return sum(terms) if terms else 0
+
     def _h10_daily_cap(self) -> None:
-        """同班同科目每日單節數上限;連堂是一次上完的整塊,不計入。"""
+        """同班同科目每日「單元」數上限;連堂與單節各計一個單元。[本地測試修補: 原版只計單節、連堂不計]
+
+        [本地修補] 英文 + 全英授課同一家族(_ENGLISH_FAMILY_NAMES),合併計上限:
+        全英 bundle course 嘅 subject_ids 可能只有全英授課、英文 course 係另一門,
+        分開計會俾同一日同時出現英文單元同全英單元。家族合併後,兩者加埋每日
+        唔可以超過 cap(cap=1 即英文同全英唔可以同日)。其餘科目照舊逐科計。
+        放寬(soft)路徑同樣以家族為單位計超出量。
+        """
         if self._off("H10", "semester", self.problem.semester_id):
             return
         soft = self._is_soft("H10")
         for cls in self.problem.classes.values():
             cis = self._courses_of_class(cls.id)
-            subjects = {sid for ci in cis for sid in self.courses[ci].subject_ids}
-            for subject_id in subjects:
+            # 家族鍵:英文/全英授課共用一個鍵,其餘科目以 subject_id 為鍵。
+            # 以科目名判定(唔靠 subject_id 數值),生成器換 id 都唔受影響。
+            def family_key(a: AssignmentSpec) -> tuple[str, int]:
+                if a.subject_name in _ENGLISH_FAMILY_NAMES:
+                    return ("family", 0)
+                return ("subject", a.subject_id)
+
+            families = {
+                family_key(a) for ci in cis for a in self.courses[ci].assignments
+            }
+            for fam_idx, fam in enumerate(sorted(families)):
                 for weekday in range(1, self.problem.tables[cls.period_table_id].num_weekdays + 1):
                     lits: list[cp_model.IntVar] = []
                     for ci in cis:
                         course = self.courses[ci]
-                        if subject_id not in course.subject_ids:
+                        # course 內任一配課屬於呢個家族即計入;同一 course 只計一次
+                        # (bundle 同時含英文+全英時唔會重複計同一個 lesson)。
+                        if fam not in {family_key(a) for a in course.assignments}:
                             continue
                         for li, length in enumerate(course.lengths):
-                            if length != 1:
-                                continue
                             for xv, cand in zip(
                                 self.x[(ci, li)], self.cands[(ci, li)], strict=True
                             ):
@@ -631,12 +705,62 @@ class _Model:
                         continue  # 一天內根本放不了那麼多節,約束恆成立
                     if soft and self.relax is not None:
                         over = self.m.new_int_var(
-                            0, len(lits), f"r10_{cls.id}_{subject_id}_{weekday}"
+                            0, len(lits), f"r10_{cls.id}_{fam_idx}_{weekday}"
                         )
                         self.m.add(over >= sum(lits) - self.cap)
                         self.relaxed.append(self.relax.violation_penalty * over)
                     else:
                         self.m.add(sum(lits) <= self.cap)
+
+    def _net_single_only(self) -> None:
+        """[本地修補] NET_SINGLE_ONLY=True 時,全英單節唔准同同一班英文堂同日相鄰。
+
+        相鄰 = 同一 weekday、同一段連續一般課(_runs)入面緊貼嘅兩格——跨小息/
+        午膳(period_no 跳號)唔算相鄰,因為咁黐唔成連堂,唔應該禁。
+        用 occ 變數表達:全英 course 佔格 + 英文 course 佔相鄰格 <= 1。
+        英文連堂兩格都係 occ=1,所以全英黐住連堂任何一端同樣被禁(single-only
+        語意:全英節要獨立企,唔入任何英文堂嘅邊)。
+        只處理含長度 1 lesson 嘅全英 course;全英本身全係連堂(--double)時唔適用。
+        (occ 語意下,混合長度 course 嘅連堂格亦受相鄰限制——single-only 模式下
+        全英黐英文堂本來就唔想要,故不另作區分。)
+        呢條係硬約束,唔入 RELAXABLE_CODES:佢係生成器 --net-single-only 嘅
+        配對語意,唔係可以喺部分排課入面放寬嘅政策。
+        """
+        if not NET_SINGLE_ONLY:
+            return
+        seen: set[tuple[int, int, Cell, Cell]] = set()
+        for cls in self.problem.classes.values():
+            cis = self._courses_of_class(cls.id)
+            net_cis = [
+                ci for ci in cis
+                if 1 in self.courses[ci].lengths
+                and any(a.subject_name == "全英授課" for a in self.courses[ci].assignments)
+            ]
+            eng_cis = [
+                ci for ci in cis
+                if any(a.subject_name == "英文" for a in self.courses[ci].assignments)
+            ]
+            if not net_cis or not eng_cis:
+                continue
+            table = self.problem.tables[cls.period_table_id]
+            adjacent: list[tuple[Cell, Cell]] = []
+            for run in _runs(table):
+                for s_a, s_b in zip(run, run[1:], strict=False):
+                    adjacent.append((s_a.key, s_b.key))
+                    adjacent.append((s_b.key, s_a.key))
+            for net_ci in net_cis:
+                for eng_ci in eng_cis:
+                    if net_ci == eng_ci:
+                        continue
+                    for net_cell, eng_cell in adjacent:
+                        key = (net_ci, eng_ci, net_cell, eng_cell)
+                        if key in seen:
+                            continue  # bundle 跨多班時同一對 course 唔好重複加
+                        seen.add(key)
+                        net_occ = self.occ.get((net_ci, net_cell))
+                        eng_occ = self.occ.get((eng_ci, eng_cell))
+                        if net_occ is not None and eng_occ is not None:
+                            self.m.add(net_occ + eng_occ <= 1)
 
     def _course_of_assignment(self) -> dict[int, int]:
         return {
@@ -739,7 +863,13 @@ class _Model:
                     busy = lits[0]  # 只教一門課的那一格,占用變數本身就是「是否上課」
                 else:
                     busy = self.m.new_bool_var(f"b{tid}_{weekday}_{period_no}")
-                    self.m.add(busy == sum(lits))  # H2 已保證至多一個為 1
+                    # [本地修補] 原版 busy == sum(lits) 假設 H2 保證至多一個為 1,但
+                    # 單雙週組係分週互斥:同一位老師若喺兩班的單雙週組分屬單/雙週,
+                    # 兩課合法地排喺同一格(隔週輪流),sum 會係 2 > 布林上限 1,
+                    # 成個模型即刻變無解。改用 OR 語義:任一課占用嗰格即算忙。
+                    for lit in lits:
+                        self.m.add(busy >= lit)
+                    self.m.add(busy <= sum(lits))
                 by_day.setdefault(weekday, []).append((slot, busy))
 
             for day in by_day.values():
@@ -769,6 +899,9 @@ class _Model:
         add("S6", self._s6_consecutive())
         add("S7", self._s7_homeroom_first_period())
         add("S8", self._s8_fairness(unmet_by_teacher))
+        # [本地修補] 每日第一節盡量唔上輕科(見 _s_first_period_light):
+        # 固定權重 12(約 S5 主科上午權重 4 的 3 倍),唔另加設定項,保持單一檔案修補。
+        terms.append(12 * self._s_first_period_light())
 
         if terms:
             self.m.minimize(sum(terms))

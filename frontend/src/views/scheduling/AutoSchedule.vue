@@ -31,6 +31,7 @@ const sourceId = ref<number | null>(null)
 // 這個學期一份課表都沒有(v1.8.4):按「開始排課」時才建「草稿A」,只是打開這頁不建
 const noTimetables = ref(false)
 const minutes = ref(10) // timeout 預設 10 分鐘
+const seed = ref(0) // [本地修補] 隨機種子:0 = 預設;填唔同數字會行唔同搜尋路徑,排出唔同課表
 
 const check = ref<PreflightReport | null>(null)
 const job = ref<SolveJob | null>(null)
@@ -218,6 +219,7 @@ async function onStart() {
     const { job_id } = await startAutoSchedule(sourceId.value, minutes.value * 60, {
       allowPartial: allowPartial.value,
       relax: allowPartial.value ? relax.value : [],
+      seed: seed.value,
     })
     job.value = await getSolveJob(job_id)
     stopPolling()
@@ -340,6 +342,11 @@ function openResult() {
             >
               <template #suffix>分鐘</template>
             </n-input-number>
+            <n-text>隨機種子</n-text>
+            <n-input-number
+              v-model:value="seed" :min="0" style="width: 110px"
+              :disabled="running" data-testid="as-seed"
+            />
             <n-button
               type="primary" :loading="starting" :disabled="(!sourceId && !noTimetables) || running"
               data-testid="as-start" @click="onStart"

@@ -6,7 +6,7 @@
 
 版面照使用學校的紙本:
 
-- **巡堂紀錄**:班級為欄、節次為列,一天分上午/下午各一張(以午休為界;早自習、
+- **巡堂紀錄**:班級為欄、節次為列,每頁 3 節(本地修補;早自習、
   午休等非一般課的時段不列)。每格印科目、教師、教室與備註(代課/調課/…);
   授課情形、學生學習、巡堂簽名留白手寫。班級多的學校自動分頁。
 - **分組巡堂單**:社團、多元選修這類「一個時段全校拆成很多組」的跑班群組,
@@ -20,7 +20,7 @@
 
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from datetime import date, time, timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
@@ -47,7 +47,6 @@ GROUP_LIST_MIN = 4          # 群組在同一節有幾門課以上,就改列成�
 # 有 4 組,原本門檻 4 看不到老師)。分組教學多半 5 組以內,社團才會更多。巡堂表另有分組巡堂單,維持 4。
 GRID_GROUP_LIST_MIN = 6
 MAX_DAYS = 14               # 一次最多印幾天
-_NOON = time(12, 0)
 
 _NOTE = {
     SubstitutionType.substitute.value: "代課",
@@ -138,24 +137,24 @@ def _days(date_from: date, date_to: date) -> Iterator[date]:
         d += timedelta(days=1)
 
 
-def _halves(periods: list[Period]) -> list[list[tuple[int, Period]]]:
-    """把一天的一般課切成上午/下午,並編上「第幾節」。
+PERIODS_PER_PAGE = 3        # [本地修補] 巡堂表每頁顯示 3 節
 
-    以午休為界;節次表沒有午休時改以 12:00 為界;兩者都判斷不出來就整天一張。
+
+def _halves(periods: list[Period]) -> list[list[tuple[int, Period]]]:
+    """把一天的一般課每 3 節切一頁,並編上「第幾節」。
+
+    [本地修補] 原本以午休切上午/下午,改為每頁 3 節:9 節正課
+    分第 2~4、5~7、8~10 節三頁。活動格同屬 regular,一併列入:
+    週三 7 節正課加第 9 節智藝薈萃,分第 2~4、5~7、8~9 節;
+    週五生命教育/課外活動、喁喁語係第 9、10 節,照常列入。
     """
     ordered = sorted(periods, key=lambda p: p.period_no)
-    lunch = next((p.period_no for p in ordered if p.type == PeriodType.lunch.value), None)
     regular = [p for p in ordered if p.type == PeriodType.regular.value]
-    numbered = list(enumerate(regular, start=1))
-
-    def is_morning(p: Period) -> bool:
-        if lunch is not None:
-            return p.period_no < lunch
-        return p.start_time is None or p.start_time < _NOON
-
-    morning = [x for x in numbered if is_morning(x[1])]
-    afternoon = [x for x in numbered if not is_morning(x[1])]
-    return [half for half in (morning, afternoon) if half]
+    # [本地修補] 學校節次編號:班主任課係第 1 節,第一節正課係第 2 節,
+    # 巡堂表由第 2 節開始編,同課表匯出節次一致。
+    numbered = list(enumerate(regular, start=2))
+    return [numbered[i:i + PERIODS_PER_PAGE]
+            for i in range(0, len(numbered), PERIODS_PER_PAGE)]
 
 
 class Day:

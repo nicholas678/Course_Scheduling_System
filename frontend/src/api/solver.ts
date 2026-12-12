@@ -121,11 +121,12 @@ export const listRelaxable = (): Promise<RelaxableOption[]> => apiGet('/solver/r
 export const startAutoSchedule = (
   timetableId: number,
   maxSeconds: number,
-  options: { allowPartial?: boolean; relax?: string[] } = {},
+  options: { allowPartial?: boolean; relax?: string[]; seed?: number } = {},
 ): Promise<{ job_id: string }> =>
   apiPost(`/timetables/${timetableId}/auto-schedule`, {
     max_seconds: maxSeconds,
-    seed: 0,
+    // [本地修補] 隨機種子由排課畫面傳入(預設 0);唔同種子排出唔同課表
+    seed: options.seed ?? 0,
     allow_partial: options.allowPartial ?? false,
     relax: options.relax ?? [],
   })

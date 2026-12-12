@@ -4,7 +4,7 @@
 值日、併進自己既有的巡堂紀錄檔(使用者建議)。這裡把同一份資料(`patrol_sheets.build`)
 寫成可編輯的活頁簿,版面比照列印頁:
 
-- 每張巡堂紀錄一個分頁(每天的上午、下午;班級多時再分頁),班級為欄、節次為列,
+- 每張巡堂紀錄一個分頁(每頁 3 節,本地修補;班級多時再分頁),班級為欄、節次為列,
   每節五列:科目/教師、教室、授課情形、學生學習、備註;最右邊是巡堂簽名欄。
 - 每張分組巡堂單(社團等)一個分頁。
 - 已設成 A4 橫向、縮成一頁寬,下載後不改也能直接印。
@@ -182,9 +182,11 @@ def to_xlsx(sheets: PatrolSheets) -> bytes:
     days = sorted({p.date for p in sheets.pages} | {g.date for g in sheets.group_lists})
     for day in days:
         for page in (p for p in sheets.pages if p.date == day):
-            half = "上午" if page.first_ordinal == 1 else "下午"
+            # [本地修補] 每頁 3 節,分頁名用節次範圍,唔再用上午/下午
+            span = (f"第{page.first_ordinal}節" if page.first_ordinal == page.last_ordinal
+                    else f"第{page.first_ordinal}-{page.last_ordinal}節")
             table = f" {page.table_name}" if page.table_name else ""
-            ws = wb.create_sheet(_sheet_name(f"{day:%m-%d} {half}{table}", used))
+            ws = wb.create_sheet(_sheet_name(f"{day:%m-%d} {span}{table}", used))
             _write_page(ws, sheets.title, sheets.legend, page)
         for lst in (g for g in sheets.group_lists if g.date == day):
             name = f"{day:%m-%d} {lst.group_name} {lst.period_name}"
