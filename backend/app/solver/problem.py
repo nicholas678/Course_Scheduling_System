@@ -101,7 +101,7 @@ class ClassSpec:
     grade: int
     period_table_id: int  # 已解析(指定表 → 學期預設表),solver 不需再回退
     student_count: int | None
-    homeroom_teacher_id: int | None = None  # 軟約束 S7:導師的課優先排在自己班第一節
+    homeroom_teacher_id: int | None = None  # 軟約束 S7:班主任的課優先排在自己班第一節
 
 
 @dataclass(frozen=True, slots=True)
@@ -254,7 +254,7 @@ SOFT_NAMES = {
     "S4": "教師空堂集中",
     "S5": "主科優先排上午",
     "S6": "教師連續授課節數上限",
-    "S7": "導師的課排在自己班第一節",
+    "S7": "班主任的課排在自己班第一節",
     "S8": "教師偏好達成率的公平性",
 }
 
@@ -325,7 +325,7 @@ def max_non_overlapping(slots: Sequence[Slot]) -> int:
     """一組節次中,互不重疊的最大數量(每星期各自計算後加總)。
 
     這是「一位教師最多能上幾節課」的正確上限:同表的節次天然不重疊,
-    數量即節次數;跨表(完全中學同時任教國中部/高中部)則因牆鐘時間交錯,
+    數量即節次數;跨表(完全中學同時任教中學部/高中部)則因牆鐘時間交錯,
     可上的節數少於兩表節次之和。以區間排程的貪婪法(取最早結束者)求解。
     """
     total = 0

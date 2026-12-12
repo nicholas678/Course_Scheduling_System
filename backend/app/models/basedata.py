@@ -31,8 +31,8 @@ class RoomType(enum.StrEnum):
 
 
 class ClassTrack(enum.StrEnum):
-    elementary = "elementary"      # 國小
-    junior_high = "junior_high"    # 國中
+    elementary = "elementary"      # 小學
+    junior_high = "junior_high"    # 中學
     senior_high = "senior_high"    # 普通型高中
     comprehensive = "comprehensive"  # 綜合型高中
     vocational = "vocational"      # 技術型高中
@@ -160,7 +160,7 @@ class ClassUnit(Base):
     homeroom_teacher_id: Mapped[int | None] = mapped_column(
         ForeignKey("teachers.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    # 所屬節次表(空=用學期預設表);支援完全中學/附設國小部等多套節次表情境
+    # 所屬節次表(空=用學期預設表);支援完全中學/附設小學部等多套節次表情境
     period_table_id: Mapped[int | None] = mapped_column(
         ForeignKey("period_tables.id", ondelete="SET NULL"), nullable=True, index=True
     )

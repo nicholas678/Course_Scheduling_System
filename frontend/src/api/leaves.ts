@@ -28,7 +28,7 @@ export interface AffectedPeriod {
   counts_toward_hours: boolean | null
 }
 
-/** 代導(v1.4.0):請假的導師帶的班,某一天由誰代導 */
+/** 代班主任(v1.4.0):請假的班主任帶的班,某一天由誰代班主任 */
 export interface HomeroomCover {
   id: number
   date: string
@@ -37,7 +37,7 @@ export interface HomeroomCover {
   part_label: string // 全天 / 上午 / 下午 / 10:00~14:00
   is_half_day: boolean
   status: 'pending' | 'resolved' | 'completed' | 'cancelled'
-  no_cover: boolean // 已確認「不需代導」
+  no_cover: boolean // 已確認「不需代班主任」
   is_past: boolean // 那天已經過了;還沒安排的話就是「待補登」(v1.4.2)
   handler_teacher_id: number | null
   handler_name: string | null
@@ -62,7 +62,7 @@ export interface LeaveRequest {
   pending_count: number
   affected_periods: AffectedPeriod[]
   homeroom_covers: HomeroomCover[]
-  cover_pending_count: number // 還沒安排的代導(天次)
+  cover_pending_count: number // 還沒安排的代班主任(天次)
   // 只有登記時回傳:已經在別張假單或調課裡、這次沒列入的節次(v1.4.16)
   skipped?: SkippedPeriod[]
 }

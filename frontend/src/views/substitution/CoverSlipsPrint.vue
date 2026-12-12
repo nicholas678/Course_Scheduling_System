@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// 代導通知單列印頁(v1.4.0):一位代導老師一張(A4 直式)。
-// 代導以天為單位、和課表無關,所以不畫週課表,只列「哪一天、哪個時段、代哪一班、原導師是誰」。
+// 代班主任通知單列印頁(v1.4.0):一位代班主任老師一張(A4 直式)。
+// 代班主任以天為單位、和課表無關,所以不畫週課表,只列「哪一天、哪個時段、代哪一班、原班主任是誰」。
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import type { ApiError } from '@/api/client'
@@ -26,9 +26,9 @@ onMounted(async () => {
   const ids = String(route.query.ids ?? '').split(',').map(Number).filter(Boolean)
   try {
     data.value = await getCoverSlips(sid, ids)
-    if (!data.value.slips.length) error.value = '沒有已安排代導老師的日子'
+    if (!data.value.slips.length) error.value = '沒有已安排代班主任老師的日子'
   } catch (e) {
-    error.value = (e as ApiError).message || '無法產生代導單'
+    error.value = (e as ApiError).message || '無法產生代班主任單'
   } finally {
     loading.value = false
   }
@@ -50,15 +50,15 @@ onMounted(async () => {
       v-for="slip in data?.slips ?? []" :key="slip.teacher_name" class="page"
       data-testid="slip-cover"
     >
-      <h1 class="school">{{ data?.school_name }}　代導　通知單</h1>
+      <h1 class="school">{{ data?.school_name }}　代班主任　通知單</h1>
       <div class="meta">
-        <span class="big" data-testid="slip-cover-teacher">代導教師：{{ slip.teacher_name }}</span>
+        <span class="big" data-testid="slip-cover-teacher">代班主任：{{ slip.teacher_name }}</span>
         <span class="small">{{ data?.semester_label }}</span>
       </div>
 
       <table class="grid">
         <thead>
-          <tr><th>日期</th><th>星期</th><th>時段</th><th>班級</th><th>原導師</th><th>假別</th></tr>
+          <tr><th>日期</th><th>星期</th><th>時段</th><th>班級</th><th>原班主任</th><th>假別</th></tr>
         </thead>
         <tbody>
           <tr v-for="(r, i) in slip.rows" :key="i" data-testid="slip-cover-row">
@@ -72,10 +72,10 @@ onMounted(async () => {
         </tbody>
       </table>
       <p class="note">
-        代導期間請協助班級的早自習、午休、導師時間與放學等班級事務。
+        代班主任期間請協助班級的早自習、午休、班主任時間與放學等班級事務。
       </p>
       <div class="sign">
-        <span>代導教師簽收：＿＿＿＿＿＿＿＿</span>
+        <span>代班主任簽收：＿＿＿＿＿＿＿＿</span>
         <span>教學組：＿＿＿＿＿＿＿＿</span>
       </div>
     </section>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// 調整我班的課表(v1.9.0):國小導師在教學組長開放的期間,把自己班裡、只有自己上的兩節課互換。
-// 校長的建議:「程式先預排,導師可以更換自己的課(今天數學改國語、明天國語改數學)」。
+// 調整我班的課表(v1.9.0):小學班主任在教學組長開放的期間,把自己班裡、只有自己上的兩節課互換。
+// 校長的建議:「程式先預排,班主任可以更換自己的課(今天數學改國語、明天國語改數學)」。
 import {
   NAlert, NEmpty, NList, NListItem, NSelect, NSpace, NSpin, NTag, NText, useDialog, useMessage,
 } from 'naive-ui'
@@ -125,7 +125,7 @@ async function doSwap(a: number, b: number) {
     <n-spin v-if="loading" />
     <n-empty
       v-else-if="!me?.classes.length"
-      description="教學組長還沒有開放調整課表(只開放給國小班的導師)。"
+      description="教學組長還沒有開放調整課表(只開放給小學班的班主任)。"
       data-testid="mh-none"
     />
     <template v-else>

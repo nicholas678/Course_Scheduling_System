@@ -223,12 +223,12 @@ function statusType(e: LogEntry): string {
       </tbody>
     </table>
 
-    <!-- 代導(v1.4.0):今天哪些班的導師請假、由誰代導 -->
+    <!-- 代班主任(v1.4.0):今天哪些班的班主任請假、由誰代班主任 -->
     <template v-if="board?.homeroom_covers.length">
-      <h3 class="sub-title">今日代導</h3>
+      <h3 class="sub-title">今日代班主任</h3>
       <table class="data-table" data-testid="board-covers">
         <thead>
-          <tr><th>班級</th><th>時段</th><th>原導師</th><th>假別</th><th>代導</th></tr>
+          <tr><th>班級</th><th>時段</th><th>原班主任</th><th>假別</th><th>代班主任</th></tr>
         </thead>
         <tbody>
           <tr v-for="c in board.homeroom_covers" :key="c.id" data-testid="board-cover-row">
@@ -237,7 +237,7 @@ function statusType(e: LogEntry): string {
             <td>{{ c.absent_teacher_name }}</td>
             <td>{{ c.leave_type_label }}</td>
             <td :class="{ pending: c.status === 'pending' }">
-              {{ c.no_cover ? '不需代導' : (c.handler_name ?? '待安排') }}
+              {{ c.no_cover ? '不需代班主任' : (c.handler_name ?? '待安排') }}
             </td>
           </tr>
         </tbody>

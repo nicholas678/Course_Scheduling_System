@@ -9,7 +9,7 @@ function md(iso: string): string {
 
 /**
  * 登記時沒列入的節次:已經在別張假單或「調課(未請假)」裡,或那一節停課(v1.4.19)。
- * 組長回報:導師先把當天的課調走,再請假讓系統排代導——那幾節不必再處理一次。
+ * 組長回報:班主任先把當天的課調走,再請假讓系統排代班主任——那幾節不必再處理一次。
  * 回傳接在「已登記…」後面的一段(開頭是分號);沒有就回空字串。
  */
 export function skippedText(list: SkippedPeriod[]): string {
@@ -50,9 +50,9 @@ function takenText(list: SkippedPeriod[]): string {
   return `;${parts.join(';')},不重複列入`
 }
 
-/** 假單上「代導:…」那一行後面的說明。銷假後不能再叫組長去安排。 */
+/** 假單上「代班主任:…」那一行後面的說明。銷假後不能再叫組長去安排。 */
 export function coverHint(l: Pick<LeaveRequest, 'status' | 'cover_pending_count'>): string {
-  if (l.status === 'cancelled') return '已銷假,代導已取消'
+  if (l.status === 'cancelled') return '已銷假,代班主任已取消'
   if (!l.cover_pending_count) return '都已處理'
-  return '請到「調代課處理」安排代導老師'
+  return '請到「調代課處理」安排代班主任老師'
 }

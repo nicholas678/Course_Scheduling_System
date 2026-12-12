@@ -671,8 +671,8 @@ def _hhmm(p: Period) -> str:
 def _time_note(e: _EntryView, shown: PeriodTable, tables: dict[int, PeriodTable]) -> str:
     """這一格的實際上課時間——只有它屬於另一套節次表、且時間與所在列不同時才回傳。
 
-    教師/場地課表只能照一套節次表畫格線。國中小、完全中學的跨部教師,
-    另一部的課排在「同節次號」那一列,但實際時間不一樣(國小 40 分、國中 45 分);
+    教師/場地課表只能照一套節次表畫格線。中小學、完全中學的跨部教師,
+    另一部的課排在「同節次號」那一列,但實際時間不一樣(小學 40 分、中學 45 分);
     不標出來的話,課表上的時間就是錯的。
     """
     own = tables.get(e.table_id) if e.table_id is not None else None
@@ -731,7 +731,7 @@ def _grid_from(
     by_no: dict[int, Period] = {}
     for p in periods:
         by_no.setdefault(p.period_no, p)
-    # 另一套節次表才有的節次(國中七節、高中八節的完全中學,跨部老師的第八節):
+    # 另一套節次表才有的節次(中學七節、高中八節的完全中學,跨部老師的第八節):
     # 這套格線沒有那一列,不補的話那堂課會整個從課表上消失。只補用得到的列。
     for e in entries:
         own = (tables or {}).get(e.table_id) if e.table_id is not None else None

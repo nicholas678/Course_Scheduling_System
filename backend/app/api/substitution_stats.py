@@ -134,7 +134,7 @@ def export_substitution_stats(
     db: Session = Depends(get_db),
     _: User = Depends(viewer),
 ) -> Response:
-    """匯出某月(或自訂區間)代課鐘點 Excel(彙總 + 明細 + 代導明細三張表)。"""
+    """匯出某月(或自訂區間)代課鐘點 Excel(彙總 + 明細 + 代班主任明細三張表)。"""
     _get_semester(db, semester_id)
     report = _report(db, semester_id, year, month, date_from, date_to, teacher_id)
     data = stats_service.build_workbook(report)

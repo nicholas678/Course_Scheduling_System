@@ -7,7 +7,7 @@
 節數正好是畢業班上被標成超鐘點的那幾節。
 
 「年級由高到低」比的是**離畢業還有幾年**,不是年級數字:同一學期裡,
-每個學制最高的年級就是畢業年級(國中 9、高中 3 或 12、國小 6),
+每個學制最高的年級就是畢業年級(中學 9、高中 3 或 12、小學 6),
 完全中學的國三與高三都算最先標。
 
 只依配課算,不看課表格子(重排、調課不會讓結果跑掉),也不算金額。
@@ -29,7 +29,7 @@ from app.models.semester import Semester
 from app.services import assignments as assignment_service
 
 TRACK_CN = {
-    "elementary": "國小", "junior_high": "國中", "senior_high": "普通型高中",
+    "elementary": "小學", "junior_high": "中學", "senior_high": "普通型高中",
     "comprehensive": "綜合型高中", "vocational": "技術型高中",
 }
 _TRACK_ORDER = list(TRACK_CN)

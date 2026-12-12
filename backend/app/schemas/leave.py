@@ -40,7 +40,7 @@ class AffectedPeriodOut(BaseModel):
 
 
 class HomeroomCoverOut(BaseModel):
-    """代導(v1.4.0):請假的導師帶的班,某一天由誰代導。"""
+    """代班主任(v1.4.0):請假的班主任帶的班,某一天由誰代班主任。"""
 
     id: int
     date: date
@@ -49,7 +49,7 @@ class HomeroomCoverOut(BaseModel):
     part_label: str          # 全天 / 上午 / 下午 / 10:00~14:00
     is_half_day: bool
     status: str              # pending / resolved / completed / cancelled
-    no_cover: bool           # 已確認「不需代導」
+    no_cover: bool           # 已確認「不需代班主任」
     is_past: bool = False    # 那天已經過了(還沒安排的話就是待補登,v1.4.2)
     handler_teacher_id: int | None = None
     handler_name: str | None = None
@@ -126,7 +126,7 @@ class LeaveRequestOut(BaseModel):
     pending_count: int = 0
     affected_periods: list[AffectedPeriodOut] = []
     homeroom_covers: list[HomeroomCoverOut] = []
-    cover_pending_count: int = 0  # 還沒安排的代導(天次)
+    cover_pending_count: int = 0  # 還沒安排的代班主任(天次)
     # 只有登記時回傳:已經在別張假單或調課裡、這次沒列入的節次(v1.4.16)
     skipped: list[SkippedPeriodOut] = []
 
@@ -135,6 +135,6 @@ class LeaveCancelled(BaseModel):
     id: int
     status: str
     revoked_count: int  # 原本已指派、現在被取消的節次數
-    revoked_cover_count: int = 0  # 原本已安排、現在被取消的代導(天次)
+    revoked_cover_count: int = 0  # 原本已安排、現在被取消的代班主任(天次)
     notified_teachers: list[str] = []
 

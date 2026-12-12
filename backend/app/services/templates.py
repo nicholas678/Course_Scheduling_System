@@ -38,7 +38,7 @@ def build_period_table_from_template(
     pt_data = template["period_table"]
     num_weekdays = pt_data.get("num_weekdays", 5)
 
-    # 需強制為「固定用途/不排課」的格位(如國小週三下午)
+    # 需強制為「固定用途/不排課」的格位(如小學週三下午)
     blocked: set[tuple[int, int]] = set()
     for b in pt_data.get("blocked", []):
         for pno in b["period_no"]:

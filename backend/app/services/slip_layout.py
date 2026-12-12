@@ -69,7 +69,7 @@ class Slip:
 
 @dataclass
 class Slips:
-    title: str                # 調課單「示範國中115學年第一學期」;代課單只有校名
+    title: str                # 調課單「示範中學115學年第一學期」;代課單只有校名
     kind: str = "swap"        # swap / substitute:決定紙本抬頭
     slips: list[Slip] = field(default_factory=list)
 
@@ -126,7 +126,7 @@ class Tables:
     def time_note(self, shown: int | None, own: int | None, weekday: int, period_no: int) -> str:
         """`own` 節次表的這一節,若與 `shown`(紙本格線用的那套)同一列的時間不同,回實際時間。
 
-        國中小、完全中學的老師可能同一張單子上有兩部的課;格線只能照一套畫,
+        中小學、完全中學的老師可能同一張單子上有兩部的課;格線只能照一套畫,
         另一部的課不標時間的話,老師會照格線上的時間去上課。
         """
         if shown is None or own is None or shown == own:
@@ -167,8 +167,8 @@ def school_title(db: Session, semester_id: int | None = None) -> str:
     if sem is None:
         return school
     if sem.is_tutoring:  # v1.4.22:「115學年暑期輔導」
-        return f"{school}{sem.academic_year}學年{TERM_NAMES[sem.term]}"
-    return f"{school}{sem.academic_year}學年第{_TERM_CN.get(sem.term, str(sem.term))}學期"
+        return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度{TERM_NAMES[sem.term]}"
+    return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度第{_TERM_CN.get(sem.term, str(sem.term))}學期"
 
 
 def assemble(
@@ -176,8 +176,8 @@ def assemble(
     actor_of: Callable[[Move], str],
 ) -> Slip:
     """把異動格排進週課表:跨週會產生多個 `SlipWeek`(列印頁一週一頁)。"""
-    # 格線照「節數最多」的那套節次表畫:國中七節、高中八節的完全中學,
-    # 跨部老師的單子若照國中畫,高中第八節那一格會沒有列可以放、印不出來。
+    # 格線照「節數最多」的那套節次表畫:中學七節、高中八節的完全中學,
+    # 跨部老師的單子若照中學畫,高中第八節那一格會沒有列可以放、印不出來。
     table_id = max(
         dict.fromkeys(m.table_id for m in moves), key=lambda t: len(tables.rows(t)))
     n_days = tables.weekdays(table_id)

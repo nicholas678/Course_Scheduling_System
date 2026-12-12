@@ -1,12 +1,12 @@
-"""國小導師調整課表(v1.9.0):誰能換、哪幾格能換、互換與退回。
+"""小學班主任調整課表(v1.9.0):誰能換、哪幾格能換、互換與退回。
 
-校長的建議:「程式先預排,導師可以更換自己的課(今天數學改國語、明天國語改數學,反正都是
-他的課)」。所以導師只能把**自己班裡、只有自己上的兩節課**互換,不能排進空堂:
-換完之後導師和班級在那兩個時段都還是有課,不會和其他老師、其他班撞課,也不會改變導師
+校長的建議:「程式先預排,班主任可以更換自己的課(今天數學改國語、明天國語改數學,反正都是
+他的課)」。所以班主任只能把**自己班裡、只有自己上的兩節課**互換,不能排進空堂:
+換完之後班主任和班級在那兩個時段都還是有課,不會和其他老師、其他班撞課,也不會改變班主任
 每天的節數。剩下要檢查的是連堂、同班同科目每日上限、專科教室,沿用排課工作台的檢查。
 
-誰是導師:這學期「學制為國小」的班級,班級設定裡的導師。教師資料、班級導師每學期各一份,
-今年當導師、明年不當,組長照常改班級的導師欄位,權限就跟著變,不另設身分。
+誰是班主任:這學期「學制為小學」的班級,班級設定裡的班主任。教師資料、班級班主任每學期各一份,
+今年當班主任、明年不當,組長照常改班級的班主任欄位,權限就跟著變,不另設身分。
 """
 
 from dataclasses import dataclass, field
@@ -60,9 +60,9 @@ def window_state(w: HomeroomWindow, now: datetime | None = None) -> str:
     return "open"
 
 
-# ── 誰是國小導師 ─────────────────────
+# ── 誰是小學班主任 ─────────────────────
 def homeroom_classes(db: Session, user: User, semester_id: int) -> list[ClassUnit]:
-    """登入者這學期當導師的國小班(教師資料停用、沒有綁定帳號的都不算)。"""
+    """登入者這學期當班主任的小學班(教師資料停用、沒有綁定帳號的都不算)。"""
     teacher = current_teacher(db, user, semester_id)
     if teacher is None or not teacher.is_active:
         return []
@@ -88,7 +88,7 @@ def class_entries(db: Session, timetable_id: int, class_id: int) -> list[Schedul
 
 
 def blocked_reason(e: ScheduleEntry, teacher: Teacher, class_id: int) -> str | None:
-    """這一格導師不能動的原因;None = 可以換。"""
+    """這一格班主任不能動的原因;None = 可以換。"""
     a = e.assignment
     su = a.scheduling_unit
     if su.unit_type == SchedulingUnitType.group.value:
@@ -185,7 +185,7 @@ def swap(
     db: Session, tt: Timetable, teacher: Teacher, class_unit: ClassUnit, user: User,
     entry_a_id: int, entry_b_id: int,
 ) -> HomeroomSwap:
-    """導師互換兩節課(呼叫端已確認開放中、是這班的導師)。不 commit。"""
+    """班主任互換兩節課(呼叫端已確認開放中、是這班的班主任)。不 commit。"""
     entries = {e.id: e for e in class_entries(db, tt.id, class_unit.id)}
     a, b = entries.get(entry_a_id), entries.get(entry_b_id)
     if a is None or b is None:
@@ -239,7 +239,7 @@ def revert(db: Session, s: HomeroomSwap, user: User) -> None:
     )
     if moved:
         raise SwapError(
-            "這兩節後來又動過了(導師又換了一次,或在排課工作台改過),"
+            "這兩節後來又動過了(班主任又換了一次,或在排課工作台改過),"
             "請先退回後面的異動,或到排課工作台手動調整")
     assert a is not None and b is not None
     if a.locked or b.locked:

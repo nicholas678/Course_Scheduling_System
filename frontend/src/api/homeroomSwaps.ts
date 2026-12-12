@@ -1,4 +1,4 @@
-// 國小導師調整課表(v1.9.0):組長開放一份草稿和期間,國小導師把自己班、自己的兩節課互換。
+// 小學班主任調整課表(v1.9.0):組長開放一份草稿和期間,小學班主任把自己班、自己的兩節課互換。
 
 import { apiGet, apiPost, apiPut, type ApiError } from '@/api/client'
 import type { PeriodTable } from '@/api/semesters'
@@ -28,7 +28,7 @@ export type RosterStatus =
 
 export const ROSTER_STATUS_LABELS: Record<RosterStatus, string> = {
   ok: '可以使用',
-  no_teacher: '還沒設導師',
+  no_teacher: '還沒設班主任',
   teacher_inactive: '教師資料不在職',
   no_account: '還沒有帳號',
   disabled: '帳號已停用',
@@ -118,7 +118,7 @@ export const revertHomeroomClass = (semesterId: number, classId: number) =>
   apiPost<{ reverted: number }>(
     `/homeroom-swaps/revert-class?semester_id=${semesterId}`, { class_id: classId })
 
-// ── 導師 ──
+// ── 班主任 ──
 export const getMyHomeroom = (semesterId?: number) =>
   apiGet<MyHomeroom>(semesterId ? `/my-homeroom?semester_id=${semesterId}` : '/my-homeroom')
 

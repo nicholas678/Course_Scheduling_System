@@ -1,10 +1,10 @@
 [
   {
     "key": "elementary",
-    "name": "國小",
+    "name": "小學",
     "minutes_per_period": 40,
     "period_table": {
-      "name": "國小節次表",
+      "name": "小學節次表",
       "num_weekdays": 5,
       "slots": [
         {"period_no": 1, "name": "早自習", "start": "07:50", "end": "08:20", "type": "morning"},
@@ -23,10 +23,10 @@
   },
   {
     "key": "junior_high",
-    "name": "國中",
+    "name": "中學",
     "minutes_per_period": 45,
     "period_table": {
-      "name": "國中節次表",
+      "name": "中學節次表",
       "num_weekdays": 5,
       "slots": [
         {"period_no": 1, "name": "早自習", "start": "07:50", "end": "08:20", "type": "morning"},

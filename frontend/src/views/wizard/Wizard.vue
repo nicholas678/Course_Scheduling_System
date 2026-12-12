@@ -167,7 +167,7 @@ function openPeriodEditor() {
           >
             <n-space vertical size="small">
               <n-text>
-                可以先載入一所完整的示範國中「{{ demoSchool }}」——18 班、48 位教師、
+                可以先載入一所完整的示範中學「{{ demoSchool }}」——18 班、48 位教師、
                 384 筆配課全部建好,不必輸入任何資料就能直接跑自動排課,
                 把排課、調代課、匯出、備份整套流程玩過一遍。
               </n-text>

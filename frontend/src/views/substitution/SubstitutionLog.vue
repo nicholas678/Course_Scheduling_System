@@ -34,7 +34,7 @@ const teacherId = ref<number | null>(null)
 const range = ref<[number, number] | null>(null)
 const leaveType = ref<string | null>(null)
 const entries = ref<LogEntry[]>([])
-const covers = ref<CoverLog[]>([]) // 代導紀錄(v1.4.0):以天為單位,另列一張表
+const covers = ref<CoverLog[]>([]) // 代班主任紀錄(v1.4.0):以天為單位,另列一張表
 const loading = ref(false)
 
 // 後端的保護性上限(substitution_log.MAX_ROWS)。取到剛好這麼多筆,幾乎必然是被截斷了——
@@ -59,7 +59,7 @@ async function reload() {
       listCovers(sid.value, { teacherId: teacherId.value, dateFrom, dateTo }),
     ])
     entries.value = rows
-    // 代導沒有假別以外的篩選欄位;選了假別就照假別過濾
+    // 代班主任沒有假別以外的篩選欄位;選了假別就照假別過濾
     covers.value = leaveType.value
       ? coverRows.filter((c) => c.leave_type_label === leaveTypes.value[leaveType.value!])
       : coverRows
@@ -108,12 +108,12 @@ function printCoverSlips() {
 }
 
 function coverText(c: CoverLog): string {
-  if (c.no_cover) return '不需代導'
-  return c.handler_name ? `代導 · ${c.handler_name}` : '—'
+  if (c.no_cover) return '不需代班主任'
+  return c.handler_name ? `代班主任 · ${c.handler_name}` : '—'
 }
 
 const COVER_STATUS: Record<CoverLog['status'], { type: string; label: string }> = {
-  pending: { type: 'warning', label: '待代導' },
+  pending: { type: 'warning', label: '待代班主任' },
   resolved: { type: 'success', label: '已安排' },
   completed: { type: 'info', label: '已完成' },
   cancelled: { type: 'default', label: '已取消' },
@@ -176,7 +176,7 @@ function statusType(e: LogEntry): string {
         v-if="coverIds.length" size="small" data-testid="log-print-cover-slips"
         @click="printCoverSlips"
       >
-        列印這些紀錄中的代導單({{ coverIds.length }} 天)
+        列印這些紀錄中的代班主任單({{ coverIds.length }} 天)
       </n-button>
     </n-space>
 
@@ -210,10 +210,10 @@ function statusType(e: LogEntry): string {
     </table>
 
     <template v-if="covers.length">
-      <h3 class="sub-title">代導紀錄</h3>
+      <h3 class="sub-title">代班主任紀錄</h3>
       <table class="data-table" data-testid="log-covers">
         <thead>
-          <tr><th>日期</th><th>時段</th><th>班級</th><th>原導師</th><th>假別</th><th>處置</th><th>狀態</th></tr>
+          <tr><th>日期</th><th>時段</th><th>班級</th><th>原班主任</th><th>假別</th><th>處置</th><th>狀態</th></tr>
         </thead>
         <tbody>
           <tr v-for="c in covers" :key="c.id" data-testid="log-cover-row">

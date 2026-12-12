@@ -1,6 +1,6 @@
 """節次表與節次 model。
 
-一個學期可有多套節次表(完全中學:高中部/國中部各一套)。
+一個學期可有多套節次表(完全中學:高中部/中學部各一套)。
 節次表是 weekday × period_no 的格狀結構,每格(Period)有類型;
 只有 `regular`(一般課)類型的格位參與排課(見 architecture.md H5)。
 """
@@ -29,7 +29,7 @@ class PeriodType(enum.StrEnum):
     regular = "regular"      # 一般課(唯一參與排課者)
     morning = "morning"      # 早自習
     lunch = "lunch"          # 午休
-    homeroom = "homeroom"    # 導師時間
+    homeroom = "homeroom"    # 班主任時間
     reserved = "reserved"    # 固定用途(週會/社團/彈性學習,不排課)
 
 

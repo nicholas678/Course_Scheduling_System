@@ -1,4 +1,4 @@
-// 國小導師調整課表(v1.9.0)的畫面邏輯:卡片標記、時間格式。
+// 小學班主任調整課表(v1.9.0)的畫面邏輯:卡片標記、時間格式。
 
 import { mergeGroups } from '@/components/timetable/groupCells'
 import type { CardMark, GridEntry } from '@/components/timetable/types'

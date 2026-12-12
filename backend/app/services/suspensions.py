@@ -3,7 +3,7 @@
 **一門課什麼時候算停課?** 這門課的「每一個班」在那一節都停課。跑班、合班的課只要還有
 一個班照常上課,老師就還是要去上——例如只有 801 去戶外教學,801、802 合上的體育照常。
 
-「第幾節」只數一般課,依每一班自己的節次表換算(國中小兩部作息不同也各自對得上);
+「第幾節」只數一般課,依每一班自己的節次表換算(中小學兩部作息不同也各自對得上);
 早自習、午休這類時段只有「整天停課」才算在內。
 
 本模組只讀;寫入在 `app.api.suspensions`。
@@ -51,7 +51,7 @@ def period_text(s: ClassSuspension) -> str:
 def target_text(s: ClassSuspension | DaySwap, all_classes: list[ClassUnit]) -> str:
     """「全校」「七年級」「七年級、801」:整個年級都選了就寫年級,其餘寫班名。
 
-    年級依學制分開算(國中小:國小一年級與國中一年級是不同的年級)。
+    年級依學制分開算(中小學:小學一年級與中學一年級是不同的年級)。
     """
     if s.whole_school:
         return "全校"
@@ -74,7 +74,7 @@ def target_text(s: ClassSuspension | DaySwap, all_classes: list[ClassUnit]) -> s
 
 # 與前端 TRACK_LABELS 相同
 _TRACK_CN = {
-    "elementary": "國小", "junior_high": "國中", "senior_high": "普通型高中",
+    "elementary": "小學", "junior_high": "中學", "senior_high": "普通型高中",
     "comprehensive": "綜合型高中", "vocational": "技術型高中",
 }
 
@@ -177,7 +177,7 @@ class Calendar:
         return self.for_assignment(entry.assignment, day, period_no) if self.rows else None
 
     def all_day_for_class(self, class_id: int, day: date) -> ClassSuspension | None:
-        """這一班這一天整天停課嗎?(代導以天為單位,整天停課才不必代導)"""
+        """這一班這一天整天停課嗎?(代班主任以天為單位,整天停課才不必代班主任)"""
         return next((s for s in self.rows if s.all_day and self._applies(s, class_id, day)), None)
 
 
@@ -186,7 +186,7 @@ def _md(d: date) -> str:
 
 
 def conflicts(db: Session, s: ClassSuspension) -> list[Conflict]:
-    """這筆停課的時段裡,已經登記的請假節次、調課補課與代導。
+    """這筆停課的時段裡,已經登記的請假節次、調課補課與代班主任。
 
     停課是事後才設的,之前安排的不自動改——可能已經通知了老師。列出來讓組長到
     「調代課處理」撤回,或改成「不處理(當天停課)」。
@@ -252,7 +252,7 @@ def conflicts(db: Session, s: ClassSuspension) -> list[Conflict]:
         if cover.class_id is None or cal.all_day_for_class(cover.class_id, cover.date) is None:
             continue
         who = cover.leave_request.teacher.name if cover.leave_request.teacher else ""
-        out.append(Conflict(cover.date, f"{_md(cover.date)} {cover.class_name} 代導:{who}請假"))
+        out.append(Conflict(cover.date, f"{_md(cover.date)} {cover.class_name} 代班主任:{who}請假"))
 
     out.sort(key=lambda c: c.date)
     return out

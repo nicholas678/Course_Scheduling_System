@@ -1,11 +1,11 @@
-"""代導(v1.4.0):導師請假那天,由誰代他帶班。
+"""代班主任(v1.4.0):班主任請假那天,由誰代他帶班。
 
 規則(2026-10-29 使用者定案):
-- 以天為單位;半天假也要代導,統計時「全天」「半天」分開記,代導費由學校自己換算。
-- 誰都能代導——代導不是上課,**有課的老師也可以**;只排除當天整天請假的人。
-  人選依序列出:同年級導師 → 該班任課老師 → 其他老師。
-- 多天的假可一次指派整段,也可逐天改派;也可以標記「不需代導」(例如整班校外教學)。
-- 指派即生效並通知代導老師(與代課相同,沒有邀請/婉拒流程)。
+- 以天為單位;半天假也要代班主任,統計時「全天」「半天」分開記,代班主任費由學校自己換算。
+- 誰都能代班主任——代班主任不是上課,**有課的老師也可以**;只排除當天整天請假的人。
+  人選依序列出:同年級班主任 → 該班任課老師 → 其他老師。
+- 多天的假可一次指派整段,也可逐天改派;也可以標記「不需代班主任」(例如整班校外教學)。
+- 指派即生效並通知代班主任老師(與代課相同,沒有邀請/婉拒流程)。
 """
 
 from dataclasses import dataclass
@@ -31,19 +31,19 @@ from app.models.leave import (
 from app.models.notification import NotificationType
 from app.services import leaves, notifications
 
-GROUP_SAME_GRADE = "same_grade_homeroom"  # 同年級導師
+GROUP_SAME_GRADE = "same_grade_homeroom"  # 同年級班主任
 GROUP_CLASS_TEACHER = "class_teacher"     # 該班任課老師
 GROUP_OTHER = "other"                     # 其他老師
 
 GROUP_CN = {
-    GROUP_SAME_GRADE: "同年級導師",
+    GROUP_SAME_GRADE: "同年級班主任",
     GROUP_CLASS_TEACHER: "該班任課老師",
     GROUP_OTHER: "其他老師",
 }
 
 
 class CoverError(Exception):
-    """代導處置不合法(呼叫端轉為 409)。"""
+    """代班主任處置不合法(呼叫端轉為 409)。"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,7 +51,7 @@ class CoverOption:
     teacher_id: int
     teacher_name: str
     group: str
-    note: str  # 「702 導師」「教 701 國文」
+    note: str  # 「702 班主任」「教 701 國文」
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,7 +65,7 @@ class CoverSkip:
 
 
 def on_full_day_leave(db: Session, teacher_id: int, day: date) -> bool:
-    """這位老師當天整天請假(半天假仍可代導另外半天,不排除)。"""
+    """這位老師當天整天請假(半天假仍可代班主任另外半天,不排除)。"""
     rows = db.scalars(
         select(LeaveRequest).where(
             LeaveRequest.teacher_id == teacher_id,
@@ -79,7 +79,7 @@ def on_full_day_leave(db: Session, teacher_id: int, day: date) -> bool:
 
 
 def options(db: Session, cover: HomeroomCover) -> list[CoverOption]:
-    """可代導的老師:同年級導師 → 該班任課老師 → 其他老師,每人只出現一次。"""
+    """可代班主任的老師:同年級班主任 → 該班任課老師 → 其他老師,每人只出現一次。"""
     absent_id = cover.leave_request.teacher_id
     teachers = {
         t.id: t for t in db.scalars(
@@ -102,7 +102,7 @@ def options(db: Session, cover: HomeroomCover) -> list[CoverOption]:
         tid = klass.homeroom_teacher_id
         if tid in teachers and tid not in seen:
             seen.add(tid)
-            out.append(CoverOption(tid, teachers[tid].name, GROUP_SAME_GRADE, f"{klass.name} 導師"))
+            out.append(CoverOption(tid, teachers[tid].name, GROUP_SAME_GRADE, f"{klass.name} 班主任"))
 
     if cover.class_id is not None:
         taught: dict[int, list[str]] = {}
@@ -138,15 +138,15 @@ def options(db: Session, cover: HomeroomCover) -> list[CoverOption]:
 
 
 def is_backfill(cover: HomeroomCover) -> bool:
-    """已經過去、還沒安排的代導:現在指派就是補登(v1.4.2,不通知)。"""
+    """已經過去、還沒安排的代班主任:現在指派就是補登(v1.4.2,不通知)。"""
     return cover.status == AffectedStatus.pending.value and leaves.cover_is_past(cover.date)
 
 
 def _check_open(cover: HomeroomCover, *, allow_backfill: bool = False) -> None:
     if cover.status == AffectedStatus.cancelled.value:
-        raise CoverError("這一天的代導已因銷假取消")
+        raise CoverError("這一天的代班主任已因銷假取消")
     if leaves.cover_is_past(cover.date) and not (allow_backfill and is_backfill(cover)):
-        raise CoverError("這一天已經過了,無法變更代導")
+        raise CoverError("這一天已經過了,無法變更代班主任")
     if cover.leave_request.status == LeaveStatus.cancelled.value:
         raise CoverError("此假單已銷假")
 
@@ -157,9 +157,9 @@ def _handler(db: Session, cover: HomeroomCover, teacher_id: int) -> Teacher:
     if teacher is None:
         raise CoverError("找不到指定的教師")
     if teacher.id == cover.leave_request.teacher_id:
-        raise CoverError("不能指派請假的導師代導自己的班")
+        raise CoverError("不能指派請假的班主任代班主任自己的班")
     if on_full_day_leave(db, teacher.id, cover.date):
-        raise CoverError(f"{teacher.name} {cover.date} 整天請假,無法代導")
+        raise CoverError(f"{teacher.name} {cover.date} 整天請假,無法代班主任")
     return teacher
 
 
@@ -170,18 +170,18 @@ def _set(db: Session, cover: HomeroomCover, handler: Teacher | None, actor_name:
     cover.status = AffectedStatus.resolved.value
     cover.no_cover = handler is None
     # 設關聯而不是只設 id:handler 是 selectin 預先載入的,只改 id 的話同一個請求裡
-    # cover.handler 還是舊值(操作紀錄曾因此寫成「由  代導」,名字空白)
+    # cover.handler 還是舊值(操作紀錄曾因此寫成「由  代班主任」,名字空白)
     cover.handler = handler
     cover.assigned_by_name = actor_name
-    # 補登(那天已經過了)不通知:老師已經代導過了
+    # 補登(那天已經過了)不通知:老師已經代班主任過了
     if handler is not None and previous != handler.id and not leaves.cover_is_past(cover.date):
         absent = cover.leave_request.teacher
         notifications.notify(
             db, semester_id=cover.semester_id, teacher_id=handler.id,
             type=NotificationType.substitution_assigned,
-            title=f"代導通知:{cover.date}({cover.part_label})",
+            title=f"代班主任通知:{cover.date}({cover.part_label})",
             body=(f"請於 {cover.date}({cover.part_label})"
-                  f"代 {absent.name} 擔任 {cover.class_name} 導師"),
+                  f"代 {absent.name} 擔任 {cover.class_name} 班主任"),
         )
 
 
@@ -189,8 +189,8 @@ def _notify_cancelled(db: Session, cover: HomeroomCover, teacher_id: int, actor_
     notifications.notify(
         db, semester_id=cover.semester_id, teacher_id=teacher_id,
         type=NotificationType.substitution_cancelled,
-        title="原訂代導已取消",
-        body=f"{actor_name} 取消了 {cover.date}({cover.part_label}){cover.class_name} 的代導",
+        title="原訂代班主任已取消",
+        body=f"{actor_name} 取消了 {cover.date}({cover.part_label}){cover.class_name} 的代班主任",
     )
 
 
@@ -203,16 +203,16 @@ def assign(
     whole_leave: bool,
     actor_name: str,
 ) -> tuple[list[HomeroomCover], list[CoverSkip]]:
-    """指派代導老師,或標記「不需代導」。呼叫端負責 commit。
+    """指派代班主任老師,或標記「不需代班主任」。呼叫端負責 commit。
 
     `whole_leave`:同一張假單、同一班其他還沒安排的日子一起指派(多天的假一次派完)。
-    派不成的日子(那位老師當天整天請假)跳過並回報原因,仍維持待代導。
+    派不成的日子(那位老師當天整天請假)跳過並回報原因,仍維持待代班主任。
     """
     _check_open(cover, allow_backfill=True)
     handler: Teacher | None = None
     if not no_cover:
         if handler_teacher_id is None:
-            raise CoverError("請選擇代導老師")
+            raise CoverError("請選擇代班主任老師")
         handler = _handler(db, cover, handler_teacher_id)
     _set(db, cover, handler, actor_name)
     done = [cover]
@@ -236,7 +236,7 @@ def assign(
 
 
 def clear(db: Session, cover: HomeroomCover, *, actor_name: str) -> None:
-    """撤回:退回「待代導」,原代導老師收到取消通知。呼叫端負責 commit。"""
+    """撤回:退回「待代班主任」,原代班主任老師收到取消通知。呼叫端負責 commit。"""
     _check_open(cover)
     if cover.handler_teacher_id is not None:
         _notify_cancelled(db, cover, cover.handler_teacher_id, actor_name)
@@ -255,7 +255,7 @@ def query(
     date_to: date | None = None,
     teacher_id: int | None = None,
 ) -> list[HomeroomCover]:
-    """代導紀錄:依日期區間、教師(請假的導師或代導老師)篩選,未銷假的才列。"""
+    """代班主任紀錄:依日期區間、教師(請假的班主任或代班主任老師)篩選,未銷假的才列。"""
     stmt = (
         select(HomeroomCover)
         .join(LeaveRequest, HomeroomCover.leave_request_id == LeaveRequest.id)
@@ -288,7 +288,7 @@ class SlipRow:
 
 @dataclass(frozen=True, slots=True)
 class Slip:
-    """代導通知單:一位代導老師一張,列出他要代導的每一天。"""
+    """代班主任通知單:一位代班主任老師一張,列出他要代班主任的每一天。"""
 
     teacher_name: str
     rows: list[SlipRow]

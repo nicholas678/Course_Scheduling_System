@@ -1,8 +1,8 @@
-"""國小導師調整課表(v1.9.0)。
+"""小學班主任調整課表(v1.9.0)。
 
-組長(教學組長):選一份草稿、設定開放期間(到幾點幾分截止)、看國小導師名單與帳號狀態、
-看導師換了哪些課、退回。教務主任可以看,不能改。
-導師:這學期國小班的導師,在開放期間把自己班裡、只有自己上的兩節課互換。
+組長(教學組長):選一份草稿、設定開放期間(到幾點幾分截止)、看小學班主任名單與帳號狀態、
+看班主任換了哪些課、退回。教務主任可以看,不能改。
+班主任:這學期小學班的班主任,在開放期間把自己班裡、只有自己上的兩節課互換。
 """
 
 from datetime import UTC, datetime
@@ -106,7 +106,7 @@ def _error(e: SwapError) -> HTTPException:
                          detail={"message": e.message, "conflicts": e.conflicts})
 
 
-# ── 組長:開放設定與導師名單 ─────────
+# ── 組長:開放設定與班主任名單 ─────────
 def _roster(db: Session, semester_id: int, w: HomeroomWindow | None) -> list[RosterRow]:
     classes = db.scalars(select(ClassUnit).where(
         ClassUnit.semester_id == semester_id, ClassUnit.track == ClassTrack.elementary.value,
@@ -160,7 +160,7 @@ def set_window(body: WindowIn, semester_id: int = Query(...), db: Session = Depe
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "請選這學期的一份草稿")
     if tt.status != TimetableStatus.draft.value:
         raise HTTPException(status.HTTP_400_BAD_REQUEST,
-                            "已發布的課表不能開放給導師調整,請選一份草稿")
+                            "已發布的課表不能開放給班主任調整,請選一份草稿")
     opens, closes = _school_time(body.opens_at), _school_time(body.closes_at)
     if closes <= opens:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "截止時間要晚於開始時間")
@@ -177,7 +177,7 @@ def set_window(body: WindowIn, semester_id: int = Query(...), db: Session = Depe
     db.add(AuditLog(
         user_id=user.id, username=user.username, action="homeroom_window",
         target_type="timetable", target_id=tt.id,
-        detail=f"開放導師調整「{tt.name}」{_when(opens)} ~ {_when(closes)}",
+        detail=f"開放班主任調整「{tt.name}」{_when(opens)} ~ {_when(closes)}",
     ))
     db.commit()
     return get_window(semester_id, db, user)
@@ -189,7 +189,7 @@ def close_window(semester_id: int = Query(...), db: Session = Depends(get_db),
     """提早結束:截止時間改成現在。"""
     w = service.window_for(db, semester_id)
     if w is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "還沒有開放給導師調整")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "還沒有開放給班主任調整")
     now = school_now().astimezone(UTC)
     if aware(w.closes_at) > now:
         w.closes_at = now
@@ -199,7 +199,7 @@ def close_window(semester_id: int = Query(...), db: Session = Depends(get_db),
         db.add(AuditLog(
             user_id=user.id, username=user.username, action="homeroom_window_close",
             target_type="timetable", target_id=w.timetable_id,
-            detail=f"結束導師調整「{w.timetable.name}」",
+            detail=f"結束班主任調整「{w.timetable.name}」",
         ))
         db.commit()
     return get_window(semester_id, db, user)
@@ -208,7 +208,7 @@ def close_window(semester_id: int = Query(...), db: Session = Depends(get_db),
 @router.get("/homeroom-swaps", response_model=list[SwapOut])
 def list_swaps(semester_id: int = Query(...), timetable_id: int | None = None,
                db: Session = Depends(get_db), _: User = Depends(viewer)) -> list[SwapOut]:
-    """導師換過的課(新的在前);沒指定課表就看目前開放的那一份。"""
+    """班主任換過的課(新的在前);沒指定課表就看目前開放的那一份。"""
     if timetable_id is None:
         w = service.window_for(db, semester_id)
         if w is None:
@@ -245,7 +245,7 @@ def revert_class(body: RevertClassIn, semester_id: int = Query(...),
     """這一班在開放中的那份草稿裡的互換,從最後一筆往前全部退回;有一筆退不回就全部不動。"""
     w = service.window_for(db, semester_id)
     if w is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "還沒有開放給導師調整")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "還沒有開放給班主任調整")
     swaps = db.scalars(select(HomeroomSwap).where(
         HomeroomSwap.timetable_id == w.timetable_id,
         HomeroomSwap.class_unit_id == body.class_id,
@@ -262,11 +262,11 @@ def revert_class(body: RevertClassIn, semester_id: int = Query(...),
     return RevertResult(reverted=len(swaps))
 
 
-# ── 導師 ────────────────────────────
+# ── 班主任 ────────────────────────────
 @router.get("/my-homeroom", response_model=MyHomeroomOut)
 def my_homeroom(semester_id: int | None = None, db: Session = Depends(get_db),
                 user: User = Depends(get_active_user)) -> MyHomeroomOut:
-    """我是哪幾班的國小導師、組長有沒有開放;不是國小導師就回空清單(選單不顯示)。
+    """我是哪幾班的小學班主任、組長有沒有開放;不是小學班主任就回空清單(選單不顯示)。
 
     沒指定學期時,找組長開放中(或即將開放、已截止但還沒發布)的那個學期:開放的常是
     還沒開始的下學期,不能用「今天所在的學期」。
@@ -295,7 +295,7 @@ def _my_class(db: Session, user: User, semester_id: int, class_id: int) -> Class
     c = next((c for c in service.homeroom_classes(db, user, semester_id) if c.id == class_id),
              None)
     if c is None:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "只能調整自己導師班(國小)的課表")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "只能調整自己班主任班(小學)的課表")
     return c
 
 

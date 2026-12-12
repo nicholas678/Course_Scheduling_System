@@ -170,7 +170,7 @@ def create_leave(
             f"{teacher.name} {leave_service.range_text(leave)}"
             f" {LEAVE_TYPE_CN.get(leave.leave_type, '')},"
             f"受影響 {len(leave.affected_periods)} 節"
-            + (f",代導 {len(leave.homeroom_covers)} 天次" if leave.homeroom_covers else "")
+            + (f",代班主任 {len(leave.homeroom_covers)} 天次" if leave.homeroom_covers else "")
         )[:500],
     ))
     db.commit()
@@ -234,7 +234,7 @@ def update_leave(
 ):
     """修改假單的假別與事由(v1.4.4,組長回報:假別預設病假,登成病假改不回來)。
 
-    只改紀錄上的資訊,受影響節次與代導不動,也不通知;已安排代課的計費方式**不會跟著變**
+    只改紀錄上的資訊,受影響節次與代班主任不動,也不通知;已安排代課的計費方式**不會跟著變**
     (組長可能已經手動調過),畫面會提醒到「調代課處理」一併修改。
     """
     leave = _get_leave(db, leave_id, user)
@@ -289,7 +289,7 @@ def cancel_leave(
               if leave.leave_type == LeaveType.swap_only.value
               else f"{leave.teacher.name} 銷假,取消 {len(revoked)} 節已指派代課")
     if revoked_covers:
-        detail += f"、{len(revoked_covers)} 天次已安排代導"
+        detail += f"、{len(revoked_covers)} 天次已安排代班主任"
     db.add(AuditLog(
         user_id=user.id, username=user.username, action="cancel_leave",
         target_type="leave_request", target_id=leave.id, detail=detail[:500],

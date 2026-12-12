@@ -1,11 +1,11 @@
-"""國小導師調整課表(v1.9.0)。
+"""小學班主任調整課表(v1.9.0)。
 
-組長選一份草稿、設定開放期間(到幾點幾分截止),期間內國小班的導師可以在自己班裡,
+組長選一份草稿、設定開放期間(到幾點幾分截止),期間內小學班的班主任可以在自己班裡,
 把兩節「只有自己上」的課互換(今天的數學換明天的國語)。不能排進空堂,也不能動科任、
 分組、鎖定的課;最後由組長確認、發布。
 
 - HomeroomWindow:每學期至多一筆(換一份草稿就改這一筆);提早關閉 = 把截止時間改成現在。
-- HomeroomSwap:導師每換一次留一筆,組長據此看異動、退回。格位編號不設外鍵:
+- HomeroomSwap:班主任每換一次留一筆,組長據此看異動、退回。格位編號不設外鍵:
   組長之後刪掉、重排那幾格,紀錄仍要留著(退回時再判斷還接不接得上)。
 """
 
@@ -58,7 +58,7 @@ class HomeroomSwap(Base):
     a_period_no: Mapped[int] = mapped_column(Integer)
     b_weekday: Mapped[int] = mapped_column(Integer)
     b_period_no: Mapped[int] = mapped_column(Integer)
-    # 畫面上的節次名稱(「星期一第一節」;節次編號不一定等於第幾節,國小早自習也佔一個編號)
+    # 畫面上的節次名稱(「星期一第一節」;節次編號不一定等於第幾節,小學早自習也佔一個編號)
     a_label: Mapped[str] = mapped_column(String(32))
     b_label: Mapped[str] = mapped_column(String(32))
     a_subject: Mapped[str] = mapped_column(String(64))

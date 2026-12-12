@@ -36,7 +36,7 @@ class SuspensionOut(BaseModel):
 
 class SuspensionSaved(BaseModel):
     item: SuspensionOut
-    # 停課時段裡已經安排好的請假節次、調課補課、代導;組長要自己撤回或改成「不處理」
+    # 停課時段裡已經安排好的請假節次、調課補課、代班主任;組長要自己撤回或改成「不處理」
     conflicts: list[str] = Field(default_factory=list)
 
 

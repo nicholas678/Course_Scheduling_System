@@ -1,4 +1,4 @@
-"""國小導師調整課表(v1.9.0)的輸入/輸出。"""
+"""小學班主任調整課表(v1.9.0)的輸入/輸出。"""
 
 from datetime import datetime
 
@@ -26,14 +26,14 @@ class WindowOut(BaseModel):
 
 
 class RosterRow(BaseModel):
-    """國小班一班一列:導師是誰、能不能登入。"""
+    """小學班一班一列:班主任是誰、能不能登入。"""
 
     class_id: int
     class_name: str
     grade: int
     teacher_id: int | None = None
     teacher_name: str | None = None
-    # no_teacher 沒設導師 / teacher_inactive 教師資料不在職 / no_account 沒有帳號 /
+    # no_teacher 沒設班主任 / teacher_inactive 教師資料不在職 / no_account 沒有帳號 /
     # disabled 帳號停用 / must_change 還沒改過初始密碼(登入後要先改) / ok 可以使用
     status: str
     username: str | None = None
@@ -77,7 +77,7 @@ class MyClass(BaseModel):
 
 
 class MyHomeroomOut(BaseModel):
-    """導師登入後:我是哪幾班的國小導師、現在能不能調整。"""
+    """班主任登入後:我是哪幾班的小學班主任、現在能不能調整。"""
 
     semester_id: int | None = None
     semester_name: str = ""

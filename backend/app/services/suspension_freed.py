@@ -4,7 +4,7 @@
 一筆停課(例如九年級第 5~7 節校外教學)讓哪些老師的哪幾節課不用上——每一節有誰空出來、
 每位老師共幾節。依已發布的課表;單雙週的課只算有上的那一週;合班、跑班還有一班要上就不算。
 
-只列出來,不自動指派:老師可能要隨隊(導師另外標出)、當天也可能請假(標出,不能用)。
+只列出來,不自動指派:老師可能要隨隊(班主任另外標出)、當天也可能請假(標出,不能用)。
 """
 
 import io
@@ -29,14 +29,14 @@ WEEKDAY_CN = "一二三四五六日"
 @dataclass(slots=True)
 class FreedLesson:
     date: date
-    period_name: str        # 依那一班自己的節次表(國中小兩部作息不同也對得上)
+    period_name: str        # 依那一班自己的節次表(中小學兩部作息不同也對得上)
     start_time: time | None
     end_time: time | None
     teacher_id: int
     teacher_name: str
     class_names: str
     subject_name: str
-    homeroom: bool          # 是停課班級的導師(可能要隨隊)
+    homeroom: bool          # 是停課班級的班主任(可能要隨隊)
     on_leave: bool          # 當天這個時段請假,不能用
 
 
@@ -147,7 +147,7 @@ def _clock(x: FreedLesson) -> str:
 def note(x: FreedLesson) -> str:
     parts = []
     if x.homeroom:
-        parts.append("導師")
+        parts.append("班主任")
     if x.on_leave:
         parts.append("當天請假")
     return "、".join(parts)
@@ -170,12 +170,12 @@ def build_workbook(report: FreedReport, title: str) -> bytes:
             f"{_when(x)} {x.period_name} {x.class_names} {x.subject_name}"
             + ("(請假)" if x.on_leave else "")
             for x in t.lessons)
-        ws_t.append([t.teacher_name, t.periods, detail, "導師" if t.homeroom else ""])
+        ws_t.append([t.teacher_name, t.periods, detail, "班主任" if t.homeroom else ""])
 
     for ws in (ws_slot, ws_t):
         ws.append([])
         ws.append([title])
-        ws.append(["導師:停課班級的導師,可能要隨隊;當天請假的節次不算在空出節數裡"])
+        ws.append(["班主任:停課班級的班主任,可能要隨隊;當天請假的節次不算在空出節數裡"])
         for cell in ws[1]:
             cell.font = Font(bold=True)
         for col in ws.columns:

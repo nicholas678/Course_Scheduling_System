@@ -17,9 +17,9 @@
 **銷假的節次不計**:銷假會把未完成的節次轉為 `cancelled`(那堂課沒上),故排除;
 已完成(completed)的節次即使事後銷假仍保留(課上過了,鐘點照算)。
 
-**代導(v1.4.0)放在同一份報表**:組長月底只看一份。代導以天為單位,只分開記
+**代班主任(v1.4.0)放在同一份報表**:組長月底只看一份。代班主任以天為單位,只分開記
 「全天幾天、半天幾次」(v1.4.12 起半天以「次」計,免得誤以為算一天),
-代導費由學校自己換算(各縣市標準不同,系統不算錢)。
+代班主任費由學校自己換算(各縣市標準不同,系統不算錢)。
 """
 
 import io
@@ -69,7 +69,7 @@ PAY_KIND_CN = {"hourly": "鐘點", "daily": "日薪", "none": "不計"}
 
 @dataclass(frozen=True, slots=True)
 class CoverDetail:
-    """一列代導明細:某教師某天代導某班。"""
+    """一列代班主任明細:某教師某天代班主任某班。"""
 
     handler_teacher_id: int
     handler_name: str
@@ -96,8 +96,8 @@ class TeacherSummary:
     daily_days: int = 0      # 日薪天數
     daily_periods: int = 0   # 日薪那幾天共代了幾節(供核對)
     daily_shared_days: int = 0  # 其中幾天是與其他日薪代課老師分擔的
-    cover_full_days: int = 0    # 代導全天(天次:一班一天算一次)
-    cover_half_days: int = 0    # 代導半天(以「次」計,v1.4.12)
+    cover_full_days: int = 0    # 代班主任全天(天次:一班一天算一次)
+    cover_half_days: int = 0    # 代班主任半天(以「次」計,v1.4.12)
 
 
 @dataclass
@@ -242,7 +242,7 @@ def range_report(
 def _covers(
     db: Session, semester_id: int, start: date, end: date, teacher_id: int | None
 ) -> list[HomeroomCover]:
-    """當月有人代導的日子:銷假取消的不算;已代過的即使事後銷假仍保留(狀態不會變成取消)。"""
+    """當月有人代班主任的日子:銷假取消的不算;已代過的即使事後銷假仍保留(狀態不會變成取消)。"""
     stmt = select(HomeroomCover).where(
         HomeroomCover.semester_id == semester_id,
         HomeroomCover.status == AffectedStatus.resolved.value,
@@ -289,14 +289,14 @@ _DETAIL_HEADERS = (
 )
 _SUMMARY_HEADERS = (
     "教師", "代課節數", "鐘點計費節數", "日薪天數", "日薪節數",
-    "代導全天(天)", "代導半天(次)", "備註",
+    "代班主任全天(天)", "代班主任半天(次)", "備註",
 )
-_COVER_HEADERS = ("教師", "日期", "班級", "時段", "原導師", "假別")
+_COVER_HEADERS = ("教師", "日期", "班級", "時段", "原班主任", "假別")
 _SHARED_NOTE = "當日與其他日薪代課分擔"
 
 
 def build_workbook(report: MonthlyReport) -> bytes:
-    """匯出三張表:彙總(每位教師)+ 明細(逐節)+ 代導明細(逐天)。回傳 xlsx bytes。"""
+    """匯出三張表:彙總(每位教師)+ 明細(逐節)+ 代班主任明細(逐天)。回傳 xlsx bytes。"""
     wb = Workbook()
 
     ws_sum = wb.active
@@ -319,7 +319,7 @@ def build_workbook(report: MonthlyReport) -> bytes:
             PAY_KIND_CN[d.pay_kind], _SHARED_NOTE if d.daily_shared else "",
         ])
 
-    ws_cover = wb.create_sheet("代導明細")
+    ws_cover = wb.create_sheet("代班主任明細")
     ws_cover.append(list(_COVER_HEADERS))
     for c in report.cover_details:
         ws_cover.append([

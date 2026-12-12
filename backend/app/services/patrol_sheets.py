@@ -104,7 +104,7 @@ class GroupList:
 
 @dataclass
 class PatrolSheets:
-    title: str                # 「示範國中115學年第一學期」
+    title: str                # 「示範中學115學年第一學期」
     legend: str               # 紙本下方的記錄說明(各校代碼不同,可在系統管理修改)
     pages: list[PatrolPage] = field(default_factory=list)
     group_lists: list[GroupList] = field(default_factory=list)
@@ -320,7 +320,7 @@ class Day:
 def classes_by_period_table(
     db: Session, semester_id: int,
 ) -> dict[int, tuple[PeriodTable, list[ClassUnit]]]:
-    """各班依自己的節次表分組(國中小、完全中學兩部作息不同);班級依年級、班名排序。"""
+    """各班依自己的節次表分組(中小學、完全中學兩部作息不同);班級依年級、班名排序。"""
     by_table: dict[int, tuple[PeriodTable, list[ClassUnit]]] = {}
     for c in db.scalars(
         select(ClassUnit).where(ClassUnit.semester_id == semester_id)

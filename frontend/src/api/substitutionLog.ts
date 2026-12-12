@@ -49,7 +49,7 @@ export interface DailyBoard {
   school_name: string
   semester_label: string
   entries: LogEntry[]
-  homeroom_covers: CoverLog[] // 當天的代導(v1.4.0)
+  homeroom_covers: CoverLog[] // 當天的代班主任(v1.4.0)
 }
 
 export interface LogFilters {

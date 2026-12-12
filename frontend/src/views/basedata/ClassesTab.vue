@@ -119,7 +119,7 @@ async function remove(c: ClassUnit) {
     <table class="data-table">
       <thead>
         <tr>
-          <th>年級</th><th>班名</th><th>學制</th><th>群科</th><th>導師</th>
+          <th>年級</th><th>班名</th><th>學制</th><th>群科</th><th>班主任</th>
           <th v-if="showPeriodTable">節次表</th><th>人數</th><th>操作</th>
         </tr>
       </thead>
@@ -166,7 +166,7 @@ async function remove(c: ClassUnit) {
           <n-text>群科(技高)</n-text>
           <n-input v-model:value="form.department" placeholder="如:機械科" />
         </template>
-        <n-text>導師(選填)</n-text>
+        <n-text>班主任(選填)</n-text>
         <n-select
           v-model:value="form.homeroom_teacher_id"
           :options="teacherOptions"

@@ -113,12 +113,12 @@ const periodLabel = computed(() => {
 })
 const totalBillable = computed(() =>
   (report.value?.summaries ?? []).reduce((n, s) => n + s.billable_count, 0))
-// 日薪代課(國小常見)按日計酬:沒有用到日薪的學校,畫面和原本完全一樣
+// 日薪代課(小學常見)按日計酬:沒有用到日薪的學校,畫面和原本完全一樣
 const totalDailyDays = computed(() =>
   (report.value?.summaries ?? []).reduce((n, s) => n + s.daily_days, 0))
 const hasDaily = computed(() => (report.value?.details ?? []).some((d) => d.pay_kind === 'daily'))
 const hasShared = computed(() => (report.value?.details ?? []).some((d) => d.daily_shared))
-// 代導(v1.4.0):同一份報表,只分開記全天(天)、半天(次,v1.4.12),代導費由學校自己換算
+// 代班主任(v1.4.0):同一份報表,只分開記全天(天)、半天(次,v1.4.12),代班主任費由學校自己換算
 const hasCover = computed(() => (report.value?.cover_details ?? []).length > 0)
 const hasAny = computed(() => !!report.value?.details.length || hasCover.value)
 const coverFull = computed(() =>
@@ -213,7 +213,7 @@ onMounted(async () => {
         日薪合計 {{ totalDailyDays }} 天
       </n-tag>
       <n-tag v-if="hasCover" type="info" data-testid="stats-total-cover">
-        代導合計 全天 {{ coverFull }} 天、半天 {{ coverHalf }} 次
+        代班主任合計 全天 {{ coverFull }} 天、半天 {{ coverHalf }} 次
       </n-tag>
     </n-space>
 
@@ -245,8 +245,8 @@ onMounted(async () => {
           <tr>
             <th>教師</th><th>代課節數</th><th>{{ hasDaily ? '鐘點計費節數' : '計費節數' }}</th>
             <th v-if="hasDaily">日薪天數</th>
-            <th v-if="hasCover">代導全天(天)</th>
-            <th v-if="hasCover">代導半天(次)</th>
+            <th v-if="hasCover">代班主任全天(天)</th>
+            <th v-if="hasCover">代班主任半天(次)</th>
           </tr>
         </thead>
         <tbody>
@@ -299,17 +299,17 @@ onMounted(async () => {
         </tbody>
       </table>
 
-      <!-- 代導明細:逐天 -->
+      <!-- 代班主任明細:逐天 -->
       <template v-if="hasCover">
-        <h3 class="sub-title">代導明細</h3>
+        <h3 class="sub-title">代班主任明細</h3>
         <n-text depth="3">
-          全天代導以天計(一班一天算一天),半天代導以次計(一班半天算一次),代導費請依學校規定換算。
+          全天代班主任以天計(一班一天算一天),半天代班主任以次計(一班半天算一次),代班主任費請依學校規定換算。
         </n-text>
         <table class="data-table" data-testid="stats-cover-detail">
           <thead>
             <tr>
               <th v-if="canManage">教師</th>
-              <th>日期</th><th>班級</th><th>時段</th><th>原導師</th><th>假別</th>
+              <th>日期</th><th>班級</th><th>時段</th><th>原班主任</th><th>假別</th>
             </tr>
           </thead>
           <tbody>

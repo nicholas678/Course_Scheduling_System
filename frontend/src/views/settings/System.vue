@@ -401,7 +401,7 @@ async function onResetWizard() {
         <n-space align="center">
           <n-text style="width: 72px">校名</n-text>
           <n-input
-            v-model:value="schoolName" placeholder="如:臺南市市立敦品國中"
+            v-model:value="schoolName" placeholder="如:臺南市市立敦品中學"
             style="width: 280px" data-testid="school-name"
           />
           <n-button
@@ -417,9 +417,9 @@ async function onResetWizard() {
     <n-card v-if="isAdmin() && demoAvailable" title="示範資料" data-testid="demo-card">
       <n-space vertical>
         <n-text depth="3">
-          一鍵建立一所完整的示範國中「{{ demoSchool || '示範國中' }}」,讓你不必先手 key
+          一鍵建立一所完整的示範中學「{{ demoSchool || '示範中學' }}」,讓你不必先手 key
           資料就能試用全部功能:三個年級共 18 班(701~706、801~806、901~906)、
-          48 位教師(含導師、兼行政、外聘)、24 個分科科目、384 筆配課,
+          48 位教師(含班主任、兼行政、外聘)、24 個分科科目、384 筆配課,
           以及專科教室與場地。建好後可直接到「自動排課」試跑。
         </n-text>
         <n-alert type="warning" :show-icon="false">
@@ -570,7 +570,7 @@ async function onResetWizard() {
       <n-space vertical>
         <n-text depth="3">
           超鐘點上限依各縣市/各校規定自訂。上限是「應授節數 + N」——應授本身因身分而異
-          (例:臺南市國文科專任 16 節、兼任導師 11 節、兼任主任 6 節),固定值對誰都不合適。
+          (例:臺南市國文科專任 16 節、兼任班主任 11 節、兼任主任 6 節),固定值對誰都不合適。
         </n-text>
         <n-space align="center">
           <span>超鐘點上限</span>

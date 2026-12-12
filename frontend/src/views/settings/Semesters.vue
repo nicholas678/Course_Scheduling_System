@@ -266,7 +266,7 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
 
       <n-card title="建立學期">
         <n-space align="center" :wrap="true">
-          <n-text>學年度</n-text>
+          <n-text>學年度（115 = 2026-2027 學年度）</n-text>
           <n-input-number v-model:value="form.academic_year" :min="100" :max="200" style="width: 120px" />
           <n-select
             v-model:value="form.term" :options="termOptions" style="width: 130px"
@@ -400,7 +400,7 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
             { label: '低年級節次表', value: '低年級節次表' },
             { label: '高年級節次表', value: '高年級節次表' },
             { label: '高中部節次表', value: '高中部節次表' },
-            { label: '國中部節次表', value: '國中部節次表' },
+            { label: '中學部節次表', value: '中學部節次表' },
           ]"
           placeholder="輸入或選擇名稱"
           data-testid="pt-add-name"
@@ -427,7 +427,7 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
     >
       <n-space vertical>
         <n-space align="center">
-          <n-text>目標學年度</n-text>
+          <n-text>目標學年度（115 = 2026-2027 學年度）</n-text>
           <n-input-number v-model:value="copyForm.academic_year" :min="100" :max="200" style="width: 120px" />
           <n-select
             v-model:value="copyForm.term" :options="termOptions" style="width: 130px"

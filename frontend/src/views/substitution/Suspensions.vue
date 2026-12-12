@@ -178,7 +178,7 @@ function shortDate(iso: string): string {
 }
 
 function lessonNote(x: FreedLesson): string {
-  return [x.homeroom ? '導師' : '', x.on_leave ? '當天請假' : ''].filter(Boolean).join('、')
+  return [x.homeroom ? '班主任' : '', x.on_leave ? '當天請假' : ''].filter(Boolean).join('、')
 }
 
 async function remove(s: Suspension) {
@@ -207,7 +207,7 @@ async function remove(s: Suspension) {
 
       <n-alert type="info" :show-icon="false">
         校慶補假、颱風假、段考下午、戶外教學、探索活動……設定哪幾天、哪些班、哪幾節不上課。
-        停課的課:請假時不必找人代課、整天停課的班不必代導、不能拿來調課補課;
+        停課的課:請假時不必找人代課、整天停課的班不必代班主任、不能拿來調課補課;
         巡堂表、週課表、教師週總表會標「停課」。
         停課班級的任課老師那幾節空出來了:代課會推薦他們,按「空出來的老師」可看每一節有誰、匯出 Excel(排監考、督課用)。
       </n-alert>
@@ -284,7 +284,7 @@ async function remove(s: Suspension) {
           <span>節</span>
         </n-space>
         <n-text v-if="span === 'periods'" depth="3">
-          第幾節只算一般上課節次,不含早自習、午休;國中小兩部作息不同時,各依自己的節次表。
+          第幾節只算一般上課節次,不含早自習、午休;中小學兩部作息不同時,各依自己的節次表。
         </n-text>
 
         <n-text strong>說明</n-text>
@@ -342,7 +342,7 @@ async function remove(s: Suspension) {
             <thead><tr><th>老師</th><th>空出節數</th><th>明細</th></tr></thead>
             <tbody>
               <tr v-for="t in freed.teachers" :key="t.teacher_id">
-                <td>{{ t.teacher_name }}<n-tag v-if="t.homeroom" size="tiny" type="warning" style="margin-left: 4px">導師</n-tag></td>
+                <td>{{ t.teacher_name }}<n-tag v-if="t.homeroom" size="tiny" type="warning" style="margin-left: 4px">班主任</n-tag></td>
                 <td>{{ t.periods }}</td>
                 <td>
                   <span v-for="(x, i) in t.lessons" :key="i">
@@ -353,7 +353,7 @@ async function remove(s: Suspension) {
             </tbody>
           </table>
           <n-text depth="3" style="font-size: 12px">
-            依已發布的課表;合班、跑班還有一班要上課的不算。「導師」是停課班級的導師,可能要隨隊;
+            依已發布的課表;合班、跑班還有一班要上課的不算。「班主任」是停課班級的班主任,可能要隨隊;
             當天請假的節次劃掉,不算在空出節數裡。
           </n-text>
         </template>

@@ -1,4 +1,4 @@
-"""示範資料產生器:一鍵建出一所完整的示範國中。
+"""示範資料產生器:一鍵建出一所完整的示範中學。
 
 為什麼需要這個:裝好系統之後,使用者面對的是一個空系統——要看到「自動排課」
 做了什麼,得先手 key 十幾個班級、四十幾位教師、幾百筆配課。連本專案作者
@@ -28,9 +28,9 @@ from app.services.assignments import get_or_create_single_unit
 
 _SPEC_PATH = Path(__file__).resolve().parent.parent / "data" / "demo_school.json"
 
-# 教師身分。順序即配課的優先序:導師要先拿到自己班的課(軟約束 S7 才有東西可排),
+# 教師身分。順序即配課的優先序:班主任要先拿到自己班的課(軟約束 S7 才有東西可排),
 # 行政人員應授少、最後才補,免得把他們塞爆。
-ROLE_HOMEROOM = "導師"
+ROLE_HOMEROOM = "班主任"
 ROLE_FULLTIME = "專任"
 ROLE_EXTERNAL = "外聘"
 ROLE_ORDER = [ROLE_HOMEROOM, ROLE_FULLTIME, "組長", "主任", "專任輔導教師", ROLE_EXTERNAL]
@@ -53,7 +53,7 @@ class _TeacherPlan:
     admin_reduction: int = 0
     admin_title: str | None = None
     is_external: bool = False
-    homeroom_of: str | None = None          # 導師帶的班名
+    homeroom_of: str | None = None          # 班主任帶的班名
     assigned: int = 0                        # 累計配課節數
     model: Teacher | None = field(default=None, repr=False)
 
@@ -92,7 +92,7 @@ def _base_for(spec: dict, dept: str, role: str) -> int:
 
 
 def _plan_teachers(spec: dict, class_names: list[str]) -> list[_TeacherPlan]:
-    """依編制表產生教師名冊(含應授節數),導師依序綁定班級。"""
+    """依編制表產生教師名冊(含應授節數),班主任依序綁定班級。"""
     surnames, givens = spec["surnames"], spec["given_names"]
     titles = {k: list(v) for k, v in spec["admin_titles"].items()}
     homeroom_queue = list(class_names)
@@ -129,7 +129,7 @@ def _plan_teachers(spec: dict, class_names: list[str]) -> list[_TeacherPlan]:
 
 
 def _class_names(spec: dict) -> list[tuple[int, str]]:
-    """班名。十二年國教後多數國中改用年級+序號(701~706),不再用忠孝仁愛。"""
+    """班名。十二年國教後多數中學改用年級+序號(701~706),不再用忠孝仁愛。"""
     cfg = spec["classes"]
     fmt = cfg.get("name_format", "{grade}{index:02d}")
     return [
@@ -243,7 +243,7 @@ def generate(db: Session, spec: dict | None = None) -> DemoSummary:
         assert plan.model is not None
         plan.model.base_periods = total
 
-    # ── 班級(綁導師)──
+    # ── 班級(綁班主任)──
     homeroom_by_class = {p.homeroom_of: p for p in plans if p.homeroom_of}
     class_models: dict[str, ClassUnit] = {}
     for grade, cname in classes:
@@ -266,7 +266,7 @@ def generate(db: Session, spec: dict | None = None) -> DemoSummary:
     for plan in plans:
         pools.setdefault(plan.dept, []).append(plan)
 
-    # 導師優先拿自己班、自己科的課:S7(導師的課優先排自己班第一節)才示範得出來
+    # 班主任優先拿自己班、自己科的課:S7(班主任的課優先排自己班第一節)才示範得出來
     def sort_key(row: tuple[str, str, int]) -> tuple[int, str, str]:
         cname, sname, _ = row
         hr = homeroom_by_class.get(cname)

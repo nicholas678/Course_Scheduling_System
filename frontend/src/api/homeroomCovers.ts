@@ -1,4 +1,4 @@
-// 代導(v1.4.0):導師請假當天,由誰代他帶班。
+// 代班主任(v1.4.0):班主任請假當天,由誰代他帶班。
 
 import { apiDelete, apiGet, apiPut } from '@/api/client'
 import type { HomeroomCover } from '@/api/leaves'
@@ -7,8 +7,8 @@ export interface CoverOption {
   teacher_id: number
   teacher_name: string
   group: 'same_grade_homeroom' | 'class_teacher' | 'other'
-  group_label: string // 同年級導師 / 該班任課老師 / 其他老師
-  note: string // 「702 導師」「教 701 國文」
+  group_label: string // 同年級班主任 / 該班任課老師 / 其他老師
+  note: string // 「702 班主任」「教 701 國文」
 }
 
 export interface CoverSkip {
@@ -20,11 +20,11 @@ export interface CoverSkip {
 
 export interface CoverAssign {
   handler_teacher_id?: number | null
-  no_cover?: boolean // 標記「不需代導」
+  no_cover?: boolean // 標記「不需代班主任」
   whole_leave?: boolean // 同一張假單、同一班其他還沒安排的日子一起指派
 }
 
-/** 代導紀錄的一列:多帶請假導師與假別 */
+/** 代班主任紀錄的一列:多帶請假班主任與假別 */
 export interface CoverLog extends HomeroomCover {
   absent_teacher_name: string
   leave_type_label: string
@@ -73,7 +73,7 @@ export const getCoverSlips = (semesterId: number, coverIds: number[]): Promise<C
   return apiGet(`/homeroom-cover-slips?${q}`)
 }
 
-/** 在新分頁開啟代導通知單(列印頁不套側邊欄) */
+/** 在新分頁開啟代班主任通知單(列印頁不套側邊欄) */
 export function openCoverSlips(semesterId: number, coverIds: number[]): void {
   window.open(
     `/homeroom-cover-slips/print?semester_id=${semesterId}&ids=${coverIds.join(',')}`, '_blank')

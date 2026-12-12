@@ -102,7 +102,7 @@ async function onSubmit() {
       reason: form.value.reason,
     })
     const covers = created.homeroom_covers.length
-      ? `;導師班需代導 ${created.homeroom_covers.length} 天次,請到「調代課處理」安排`
+      ? `;班主任班需代班主任 ${created.homeroom_covers.length} 天次,請到「調代課處理」安排`
       : ''
     const skipped = skippedText(created.skipped ?? [])
     message.success(
@@ -123,7 +123,7 @@ async function onSubmit() {
 async function onCancel(leave: LeaveRequest) {
   const result = await cancelLeave(leave.id)
   if (result.notified_teachers.length) {
-    message.success(`已銷假,已通知 ${result.notified_teachers.join('、')} 取消代課或代導`)
+    message.success(`已銷假,已通知 ${result.notified_teachers.join('、')} 取消代課或代班主任`)
   } else {
     message.success('已銷假')
   }
@@ -278,7 +278,7 @@ function rangeText(l: LeaveRequest): string {
               v-if="l.status !== 'cancelled' && l.homeroom_covers.length" type="warning"
               size="small" data-testid="lv-cover-pending"
             >
-              待代導 {{ l.cover_pending_count }} 天
+              待代班主任 {{ l.cover_pending_count }} 天
             </n-tag>
             <n-button
               v-if="canManage && l.status === 'registered'" size="small" tertiary
@@ -290,7 +290,7 @@ function rangeText(l: LeaveRequest): string {
               <template #trigger>
                 <n-button size="small" tertiary type="error" data-testid="lv-cancel">銷假</n-button>
               </template>
-              銷假將取消所有受影響節次的處置與代導,已被指派的代課、代導教師會收到取消通知。確定?
+              銷假將取消所有受影響節次的處置與代班主任,已被指派的代課、代班主任會收到取消通知。確定?
             </n-popconfirm>
           </n-space>
         </template>
@@ -327,7 +327,7 @@ function rangeText(l: LeaveRequest): string {
             </tbody>
           </table>
           <n-text v-if="l.homeroom_covers.length" data-testid="lv-covers">
-            代導:{{ [...new Set(l.homeroom_covers.map((c) => c.class_name))].join('、') }}
+            代班主任:{{ [...new Set(l.homeroom_covers.map((c) => c.class_name))].join('、') }}
             共 {{ l.homeroom_covers.length }} 天次
             <n-text depth="3" data-testid="lv-covers-hint">({{ coverHint(l) }})</n-text>
           </n-text>

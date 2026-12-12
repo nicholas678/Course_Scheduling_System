@@ -7,7 +7,7 @@ const DIGITS = '零一二三四五六七八九十'
 
 export interface GradeGroup {
   key: string
-  label: string // 「七年級」;國中小並存時「國中七年級」
+  label: string // 「七年級」;中小學並存時「中學七年級」
   classes: ClassUnit[]
 }
 

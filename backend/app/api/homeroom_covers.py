@@ -1,4 +1,4 @@
-"""代導(v1.4.0):導師請假當天由誰代他帶班。
+"""代班主任(v1.4.0):班主任請假當天由誰代他帶班。
 
 和調代課處理相同,限教學組長/教務主任。
 """
@@ -38,7 +38,7 @@ handler_roles = require_roles(Role.scheduler, Role.director)
 def _get_cover(db: Session, cover_id: int) -> HomeroomCover:
     cover = db.get(HomeroomCover, cover_id)
     if cover is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到這筆代導")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到這筆代班主任")
     return cover
 
 
@@ -60,7 +60,7 @@ def _get_semester(db: Session, semester_id: int) -> Semester:
 
 @router.get("/homeroom-covers/{cover_id}/options", response_model=CoverOptionsOut)
 def cover_options(cover_id: int, db: Session = Depends(get_db), _: User = Depends(handler_roles)):
-    """可代導的老師:同年級導師 → 該班任課老師 → 其他老師(有課也可以,整天請假的不列)。"""
+    """可代班主任的老師:同年級班主任 → 該班任課老師 → 其他老師(有課也可以,整天請假的不列)。"""
     cover = _get_cover(db, cover_id)
     return CoverOptionsOut(options=[
         CoverOptionOut(**asdict(o), group_label=cover_service.GROUP_CN[o.group])
@@ -75,7 +75,7 @@ def assign_cover(
     db: Session = Depends(get_db),
     user: User = Depends(handler_roles),
 ):
-    """指派代導老師,或標記不需代導;whole_leave 時同一班其他還沒安排的日子一起指派。"""
+    """指派代班主任老師,或標記不需代班主任;whole_leave 時同一班其他還沒安排的日子一起指派。"""
     cover = _get_cover(db, cover_id)
     rest = cover.leave_request.homeroom_covers if body.whole_leave else [cover]
     backfill = any(cover_service.is_backfill(c) for c in rest)
@@ -87,7 +87,7 @@ def assign_cover(
     except cover_service.CoverError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
-    who = "不需代導" if body.no_cover else f"由 {cover.handler.name if cover.handler else ''} 代導"
+    who = "不需代班主任" if body.no_cover else f"由 {cover.handler.name if cover.handler else ''} 代班主任"
     db.add(AuditLog(
         user_id=user.id, username=user.username, action="assign_homeroom_cover",
         target_type="homeroom_cover", target_id=cover.id,
@@ -104,7 +104,7 @@ def assign_cover(
 
 @router.delete("/homeroom-covers/{cover_id}", status_code=status.HTTP_200_OK)
 def clear_cover(cover_id: int, db: Session = Depends(get_db), user: User = Depends(handler_roles)):
-    """撤回:退回待代導,原代導老師收到取消通知。"""
+    """撤回:退回待代班主任,原代班主任老師收到取消通知。"""
     cover = _get_cover(db, cover_id)
     try:
         cover_service.clear(db, cover, actor_name=user.username)
@@ -113,7 +113,7 @@ def clear_cover(cover_id: int, db: Session = Depends(get_db), user: User = Depen
     db.add(AuditLog(
         user_id=user.id, username=user.username, action="clear_homeroom_cover",
         target_type="homeroom_cover", target_id=cover.id,
-        detail=f"{cover.class_name} {cover.date} 代導退回待安排"[:500],
+        detail=f"{cover.class_name} {cover.date} 代班主任退回待安排"[:500],
     ))
     db.commit()
     return {"ok": True}
@@ -128,7 +128,7 @@ def list_covers(
     db: Session = Depends(get_db),
     _: User = Depends(handler_roles),
 ):
-    """代導紀錄:依教師(請假的導師或代導老師)、日期區間篩選。"""
+    """代班主任紀錄:依教師(請假的班主任或代班主任老師)、日期區間篩選。"""
     _get_semester(db, semester_id)
     rows = cover_service.query(
         db, semester_id, date_from=date_from, date_to=date_to, teacher_id=teacher_id)
@@ -142,7 +142,7 @@ def cover_slips(
     db: Session = Depends(get_db),
     _: User = Depends(handler_roles),
 ):
-    """代導通知單:一位代導老師一張。"""
+    """代班主任通知單:一位代班主任老師一張。"""
     sem = _get_semester(db, semester_id)
     return CoverSlipsOut(
         school_name=app_settings.school_name(db),

@@ -74,8 +74,8 @@ export const ROOM_TYPE_LABELS: Record<RoomType, string> = {
   outdoor: '戶外',
 }
 export const TRACK_LABELS: Record<ClassTrack, string> = {
-  elementary: '國小',
-  junior_high: '國中',
+  elementary: '小學',
+  junior_high: '中學',
   senior_high: '普通型高中',
   comprehensive: '綜合型高中',
   vocational: '技術型高中',

@@ -297,9 +297,9 @@ def _longest_run(sorted_positions: list[int]) -> int:
     return best
 
 
-# ── S7 導師的課排在自己班第一節 ──────────────────────────────
+# ── S7 班主任的課排在自己班第一節 ──────────────────────────────
 def _homeroom_classes(problem: Problem) -> list[tuple[ClassSpec, int]]:
-    """有導師、且導師確實任教該班的班級(否則這條軟約束無從滿足)。"""
+    """有班主任、且班主任確實任教該班的班級(否則這條軟約束無從滿足)。"""
     out: list[tuple[ClassSpec, int]] = []
     for cls in problem.classes.values():
         tid = cls.homeroom_teacher_id
@@ -339,7 +339,7 @@ def _s7_homeroom_first_period(
                 violations += 1
                 if len(details) < MAX_DETAILS:
                     details.append(
-                        f"班級 {cls.name} {_wd(weekday)}{first.name} 不是導師"
+                        f"班級 {cls.name} {_wd(weekday)}{first.name} 不是班主任"
                         f"{problem.teachers[tid].name}的課"
                     )
     return SoftScore("S7", SOFT_NAMES["S7"], c.weight("S7"), opportunities, violations,

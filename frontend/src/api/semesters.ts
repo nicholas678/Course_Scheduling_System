@@ -48,7 +48,7 @@ export const PERIOD_TYPE_LABELS: Record<PeriodType, string> = {
   regular: '一般課',
   morning: '早自習',
   lunch: '午休',
-  homeroom: '導師時間',
+  homeroom: '班主任時間',
   reserved: '固定用途',
 }
 

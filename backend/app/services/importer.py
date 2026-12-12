@@ -41,7 +41,9 @@ ROOM_TYPE_BY_LABEL = {
     "戶外": RoomType.outdoor,
 }
 TRACK_BY_LABEL = {
+    "小學": ClassTrack.elementary,
     "國小": ClassTrack.elementary,
+    "中學": ClassTrack.junior_high,
     "國中": ClassTrack.junior_high,
     "普通型高中": ClassTrack.senior_high,
     "綜合型高中": ClassTrack.comprehensive,
@@ -80,9 +82,9 @@ TEMPLATE_DEFS: dict[str, dict] = {
         "columns": [
             ("年級", "必填,數字 1-12", "1"),
             ("班名", "必填", "甲"),
-            ("學制", "必填:國小/國中/普通型高中/綜合型高中/技術型高中", "技術型高中"),
+            ("學制", "必填:小學/中學/普通型高中/綜合型高中/技術型高中", "技術型高中"),
             ("群科", "選填(技高填寫)", "機械科"),
-            ("導師", "選填,需為已建立的教師姓名", "王小明"),
+            ("班主任", "選填,需為已建立的教師姓名", "王小明"),
             ("人數", "選填,數字", "35"),
             ("節次表", "選填,需為已建立的節次表名稱;空白則用學期預設", "高中部節次表"),
         ],
@@ -263,7 +265,7 @@ def _import_classes(db: Session, semester_id: int, file_bytes: bytes) -> ImportR
         homeroom_id = None
         if homeroom_name:
             if homeroom_name not in teachers:
-                result.errors.append(f"第 {idx} 列:導師「{homeroom_name}」不存在")
+                result.errors.append(f"第 {idx} 列:班主任「{homeroom_name}」不存在")
                 continue
             homeroom_id = teachers[homeroom_name]
         table_name = _cell(row, 6)

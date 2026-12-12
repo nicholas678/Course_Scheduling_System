@@ -123,7 +123,7 @@ class TeacherDeleteImpact(BaseModel):
     leave_requests: int        # 請假單數
     substitutions: int         # 調代課處置數(含代課、調課、併班…)
     assignments: int           # 會失去這位教師的配課數
-    homeroom_classes: int      # 擔任導師的班級數(有的話根本不能刪)
+    homeroom_classes: int      # 擔任班主任的班級數(有的話根本不能刪)
     account_username: str = ""  # 綁定的登入帳號(刪除教師時會一併停用)
 
 
@@ -177,5 +177,5 @@ class ClassUnitOut(BaseModel):
     department: str | None
     student_count: int | None
     homeroom_teacher_id: int | None
-    homeroom_teacher: SubjectBrief | None = None  # 借用 {id,name} 結構顯示導師
+    homeroom_teacher: SubjectBrief | None = None  # 借用 {id,name} 結構顯示班主任
     period_table_id: int | None = None

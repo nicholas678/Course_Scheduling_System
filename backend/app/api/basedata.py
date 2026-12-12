@@ -459,7 +459,7 @@ def delete_teacher(
     if homeroom_count:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            f"此教師為 {homeroom_count} 個班級的導師,無法刪除;請先更換導師,或將教師設為離職",
+            f"此教師為 {homeroom_count} 個班級的班主任,無法刪除;請先更換班主任,或將教師設為離職",
         )
     # 教師刪了、帳號卻還能登入是說不過去的(使用者回報 #19)。帳號不刪(留稽核軌跡),改為停用
     user = db.get(User, teacher.user_id) if teacher.user_id else None
@@ -622,7 +622,7 @@ def _validate_homeroom(db: Session, semester_id: int, teacher_id: int | None) ->
         return
     teacher = db.get(Teacher, teacher_id)
     if teacher is None or teacher.semester_id != semester_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "導師無效或不屬於本學期")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "班主任無效或不屬於本學期")
 
 
 def _validate_period_table(db: Session, semester_id: int, table_id: int | None) -> None:

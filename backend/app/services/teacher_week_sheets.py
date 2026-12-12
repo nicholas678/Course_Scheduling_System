@@ -5,7 +5,7 @@
 
 版面照那張手做的表:
 
-- 一週一張;**老師為欄**(先行政職、再依班級排導師、其餘照建檔順序),
+- 一週一張;**老師為欄**(先行政職、再依班級排班主任、其餘照建檔順序),
   **日期 × 節次為列**(只列一般課,沒有課的日子略過)。
 - 格子寫「班級 科目」。有異動時:
   - 原本的課沒上(請假、對調出去):劃掉,後面寫去向(陳師代、調給陳師、自習…)。
@@ -60,7 +60,7 @@ class Item:
 class TeacherCol:
     id: int
     name: str
-    role: str           # 「教務主任」「801導師」;都不是時為空字串
+    role: str           # 「教務主任」「801班主任」;都不是時為空字串
 
 
 @dataclass
@@ -99,7 +99,7 @@ def _days(monday: date) -> Iterator[date]:
 
 
 def _columns(db: Session, semester_id: int) -> list[TeacherCol]:
-    """行政職在前,再依班級順序排導師,其餘照建檔順序(多半就是學校匯入的順序)。"""
+    """行政職在前,再依班級順序排班主任,其餘照建檔順序(多半就是學校匯入的順序)。"""
     teachers = list(db.scalars(
         select(Teacher).where(Teacher.semester_id == semester_id, Teacher.is_active.is_(True))
         .order_by(Teacher.id)))
@@ -123,7 +123,7 @@ def _columns(db: Session, semester_id: int) -> list[TeacherCol]:
         if t.admin_title:
             role = t.admin_title
         elif t.id in homeroom:
-            role = f"{homeroom[t.id][1]}導師"
+            role = f"{homeroom[t.id][1]}班主任"
         else:
             role = ""
         out.append(TeacherCol(id=t.id, name=t.name, role=role))
@@ -256,7 +256,7 @@ def _back_code(b: Builder, leg: swap_legs.Leg) -> str:
 
 def _row_names(b: Builder, tables: list[int], weekday: int) -> list[str]:
     """這一天的節次名稱。`tables` 第一個是班級最多的那套節次表,名稱以它為準;
-    別套節次表節數較多時(例如國中部有第八節),多出來的列補上「第八節」。"""
+    別套節次表節數較多時(例如中學部有第八節),多出來的列補上「第八節」。"""
     if not tables:
         return []
     names = [p.name for p in b.tables.regular(tables[0], weekday)]

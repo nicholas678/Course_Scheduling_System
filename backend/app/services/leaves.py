@@ -11,8 +11,8 @@
 
 只看**已發布**課表:草稿隨時會變,拿草稿去找代課老師沒有意義。
 
-請假的若是導師,另依「他帶的班 × 請假期間的上課日」展開代導(`homeroom_cover`,v1.4.0),
-與課表無關——導師當天沒課,班上也要有人帶。
+請假的若是班主任,另依「他帶的班 × 請假期間的上課日」展開代班主任(`homeroom_cover`,v1.4.0),
+與課表無關——班主任當天沒課,班上也要有人帶。
 """
 
 from collections.abc import Iterator
@@ -219,7 +219,7 @@ _DEFAULT_WEEKDAYS = 5
 
 
 def expand_covers(db: Session, leave: LeaveRequest) -> list[HomeroomCover]:
-    """請假教師若是導師,依他帶的班 × 請假期間的上課日展開代導。呼叫端負責 commit。
+    """請假教師若是班主任,依他帶的班 × 請假期間的上課日展開代班主任。呼叫端負責 commit。
 
     以天為單位、與課表無關(課表沒發布也照樣展開)。上課日依該班節次表的一週天數判斷,
     和受影響節次相同;半天假記下該日的請假時段,統計時「半天」另外算。
@@ -245,7 +245,7 @@ def expand_covers(db: Session, leave: LeaveRequest) -> list[HomeroomCover]:
             elif day.isoweekday() > _DEFAULT_WEEKDAYS:
                 continue
             if cal.all_day_for_class(klass.id, day) is not None:
-                continue        # 這班整天停課,不必代導(v1.4.19)
+                continue        # 這班整天停課,不必代班主任(v1.4.19)
             begin, finish = _leave_window(leave, day)
             out.append(HomeroomCover(
                 leave_request_id=leave.id, semester_id=leave.semester_id,
@@ -267,7 +267,7 @@ class Skipped:
 
 
 def cover_is_past(day: date) -> bool:
-    """代導以天為單位:那一天過完了才算代過(當天仍可改派、銷假仍會取消)。"""
+    """代班主任以天為單位:那一天過完了才算代過(當天仍可改派、銷假仍會取消)。"""
     return day < clock.school_today()
 
 
@@ -305,7 +305,7 @@ def create(
     """登記請假並展開受影響節次。呼叫端負責 commit。
 
     已經在別張有效假單或「調課(未請假)」裡的節次不再列入,回傳在第二個值(v1.4.16,
-    組長回報:導師先把當天的課調走,再請假讓系統排代導,那兩節又變成待處理,怎麼處理都不對)。
+    組長回報:班主任先把當天的課調走,再請假讓系統排代班主任,那兩節又變成待處理,怎麼處理都不對)。
     同一節不能處理兩次——和「新增調課」的檢查同一條規則,只是反過來。
     """
     validate(semester, start_date, end_date)
@@ -337,7 +337,7 @@ def create(
         # 組長代登:當事人要知道有人替他請了假
         body = f"{range_text(leave)},共 {len(leave.affected_periods)} 節課受影響"
         if leave.homeroom_covers:
-            body += f";導師班需代導 {len(leave.homeroom_covers)} 天次"
+            body += f";班主任班需代班主任 {len(leave.homeroom_covers)} 天次"
         notifications.notify(
             db, semester_id=semester.id, teacher_id=teacher.id,
             type=NotificationType.leave_registered,
@@ -399,7 +399,7 @@ def create_swap_request(
     """新增調課(未請假,v1.4.5,組長回報):老師沒請假,只是要和別人調課。
 
     建一筆「調課(未請假)」紀錄,只展開選定的節次,之後沿用調課的流程(可對調節次、
-    調課單、看板、通知)。不產生代導、不通知(調課成立時才通知雙方)。呼叫端負責 commit。
+    調課單、看板、通知)。不產生代班主任、不通知(調課成立時才通知雙方)。呼叫端負責 commit。
 
     已經上過的節次也可以選(v1.4.10,組長回報:事後補登,留紀錄查老師多常換課);
     之後選對調節次就是補登調課,不通知老師,見 `substitutions.assign`。
@@ -434,10 +434,10 @@ def create_swap_request(
 def cancel(
     db: Session, leave: LeaveRequest, *, actor_name: str
 ) -> tuple[list[AffectedPeriod], list[HomeroomCover]]:
-    """銷假:級聯取消所有受影響節次與代導,並通知已被指派的代課/代導教師。
+    """銷假:級聯取消所有受影響節次與代班主任,並通知已被指派的代課/代班主任。
 
-    回傳「原本已指派、現在被取消」的節次與代導。已完成的不動——那堂課已經上過了、
-    那天已經代導過了,事後銷假不能把歷史抹掉(鐘點與代導統計要照算)。
+    回傳「原本已指派、現在被取消」的節次與代班主任。已完成的不動——那堂課已經上過了、
+    那天已經代班主任過了,事後銷假不能把歷史抹掉(鐘點與代班主任統計要照算)。
     """
     if leave.status == LeaveStatus.cancelled.value:
         raise LeaveError("此假單已銷假")
@@ -488,7 +488,7 @@ def cancel(
                       " 照原課表上課"),
             )
 
-    # 代導:已經過完的日子保留(代過了,代導費照算),其餘取消並通知代導老師
+    # 代班主任:已經過完的日子保留(代過了,代班主任費照算),其餘取消並通知代班主任老師
     revoked_covers: list[HomeroomCover] = []
     covers_by_handler: dict[int, list[HomeroomCover]] = {}
     for cover in leave.homeroom_covers:
@@ -504,8 +504,8 @@ def cancel(
         notifications.notify(
             db, semester_id=leave.semester_id, teacher_id=handler_id,
             type=NotificationType.substitution_cancelled,
-            title=f"原訂代導已取消({leave.teacher.name} 銷假)",
-            body=f"以下 {len(covers)} 天不需要您代導了:{detail}",
+            title=f"原訂代班主任已取消({leave.teacher.name} 銷假)",
+            body=f"以下 {len(covers)} 天不需要您代班主任了:{detail}",
         )
 
     if swap_only:
@@ -552,7 +552,7 @@ def effective_status(status: str, day: date, end_time: time | None) -> str:
 
 
 def cover_status(cover: HomeroomCover) -> str:
-    """代導的顯示狀態:已安排且那天已過完 = 已完成。"""
+    """代班主任的顯示狀態:已安排且那天已過完 = 已完成。"""
     if cover.status == AffectedStatus.resolved.value and cover_is_past(cover.date):
         return AffectedStatus.completed.value
     return cover.status

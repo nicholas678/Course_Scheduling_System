@@ -135,7 +135,7 @@ class DailyBoardOut(BaseModel):
     school_name: str
     semester_label: str
     entries: list[LogEntryOut] = []
-    homeroom_covers: list[CoverLogOut] = []  # 當天的代導(v1.4.0)
+    homeroom_covers: list[CoverLogOut] = []  # 當天的代班主任(v1.4.0)
 
 
 class LiveCellOut(BaseModel):

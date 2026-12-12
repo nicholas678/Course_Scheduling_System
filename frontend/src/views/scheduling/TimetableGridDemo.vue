@@ -6,7 +6,7 @@ import type { DragData, DropFeedback, GridEntry, PeriodCell } from '@/components
 
 const message = useMessage()
 
-// ── 兩套範例節次表(國小 40 分、技高 50 分)──
+// ── 兩套範例節次表(小學 40 分、技高 50 分)──
 function pad(n: number) { return String(n).padStart(2, '0') }
 function slot(start: number, len: number) {
   const s = `${pad(Math.floor(start / 60))}:${pad(start % 60)}`
@@ -55,7 +55,7 @@ interface TrayItem { assignmentId: number; subject: string; teacher: string; roo
 const state = reactive<Record<string, { entries: GridEntry[]; tray: TrayItem[] }>>({
   elementary: {
     entries: [
-      { id: 1, weekday: 1, period_no: 1, subject: '導師時間', teacher: '王師', locked: true },
+      { id: 1, weekday: 1, period_no: 1, subject: '班主任時間', teacher: '王師', locked: true },
       { id: 2, weekday: 2, period_no: 2, subject: '數學', teacher: '李師' },
     ],
     tray: [
@@ -177,12 +177,12 @@ function clearDrag() {
     </n-alert>
 
     <n-radio-group v-model:value="sample">
-      <n-radio-button value="elementary" data-testid="demo-elementary">國小(40 分/節)</n-radio-button>
+      <n-radio-button value="elementary" data-testid="demo-elementary">小學(40 分/節)</n-radio-button>
       <n-radio-button value="vocational" data-testid="demo-vocational">技高(50 分/節)</n-radio-button>
     </n-radio-group>
 
     <div class="demo-layout">
-      <n-card :title="sample === 'elementary' ? '國小週課表' : '技高週課表'" size="small" style="flex: 1; min-width: 0">
+      <n-card :title="sample === 'elementary' ? '小學週課表' : '技高週課表'" size="small" style="flex: 1; min-width: 0">
         <TimetableGrid
           :key="sample"
           :periods="periods" :entries="current.entries"

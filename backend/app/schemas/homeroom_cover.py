@@ -1,4 +1,4 @@
-"""代導 schema(v1.4.0)。"""
+"""代班主任 schema(v1.4.0)。"""
 
 from datetime import date
 
@@ -13,8 +13,8 @@ class CoverOptionOut(BaseModel):
     teacher_id: int
     teacher_name: str
     group: str        # same_grade_homeroom / class_teacher / other
-    group_label: str  # 同年級導師 / 該班任課老師 / 其他老師
-    note: str         # 「702 導師」「教 701 國文」
+    group_label: str  # 同年級班主任 / 該班任課老師 / 其他老師
+    note: str         # 「702 班主任」「教 701 國文」
 
 
 class CoverOptionsOut(BaseModel):
@@ -23,7 +23,7 @@ class CoverOptionsOut(BaseModel):
 
 class CoverAssignIn(BaseModel):
     handler_teacher_id: int | None = None
-    no_cover: bool = False      # 標記「不需代導」
+    no_cover: bool = False      # 標記「不需代班主任」
     whole_leave: bool = False   # 同一張假單、同一班其他還沒安排的日子一起指派
 
 
@@ -40,7 +40,7 @@ class CoverAssignOut(BaseModel):
 
 
 class CoverLogOut(HomeroomCoverOut):
-    """代導紀錄的一列:多帶請假導師與假別。"""
+    """代班主任紀錄的一列:多帶請假班主任與假別。"""
 
     absent_teacher_name: str
     leave_type_label: str

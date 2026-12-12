@@ -30,7 +30,7 @@ function menuLink(name: string, label: string) {
 const canManage = computed(() =>
   auth.hasRole('admin') || auth.hasRole('scheduler') || auth.hasRole('director'))
 
-// 國小導師調整課表(v1.9.0):組長開放、而且自己是國小班導師時才出現
+// 小學班主任調整課表(v1.9.0):組長開放、而且自己是小學班班主任時才出現
 const homeroomOpen = ref(false)
 
 const menuOptions = computed(() => {
@@ -61,7 +61,7 @@ const menuOptions = computed(() => {
         { label: menuLink('assignments', '配課管理'), key: 'assignments' },
         { label: menuLink('workbench', '排課工作台'), key: 'workbench' },
         { label: menuLink('auto-schedule', '自動排課'), key: 'auto-schedule' },
-        { label: menuLink('homeroom-window', '導師調整課表'), key: 'homeroom-window' },
+        { label: menuLink('homeroom-window', '班主任調整課表'), key: 'homeroom-window' },
         { label: menuLink('versions', '版本與發布'), key: 'versions' },
         { label: menuLink('timetable-demo', '課表元件(示範)'), key: 'timetable-demo' },
       ],

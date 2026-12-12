@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{
   feedback?: DropFeedback | null // 父層回填的可放/衝突判定
   dayLabels?: Record<number, string> | null // 表頭改寫成日期(某一週實際課表,v1.4.15)
   compact?: boolean // 精簡:欄寬、格高縮小,排課工作台的年級檢視兩班並排用(v1.7.3)
-  // 點選互換用的卡片標記(以格位 id 為鍵,v1.9.0 導師調整課表):
+  // 點選互換用的卡片標記(以格位 id 為鍵,v1.9.0 班主任調整課表):
   // selected 選中的那節、ok 可以和它互換、no 不能換、fixed 不能動(科任、鎖定…)
   marks?: Record<string, CardMark> | null
   titles?: Record<string, string> | null // 卡片滑過去的說明(不能換的原因)

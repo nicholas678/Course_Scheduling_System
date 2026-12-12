@@ -50,7 +50,7 @@ const view = ref<'class' | 'teacher' | 'room'>('class')
 const classId = ref<number | null>(null)
 const teacherId = ref<number | null>(null)
 const roomId = ref<number | null>(null)
-// 班級視角:單班,或同一年級各班並排(國小說的「學年」,v1.7.3)
+// 班級視角:單班,或同一年級各班並排(小學說的「學年」,v1.7.3)
 const classMode = ref<'single' | 'grade'>('single')
 const grade = ref<number | null>(null)
 const traySearch = ref('')
@@ -90,7 +90,7 @@ async function loadSemester(id: number) {
   // 等拖第一張卡片時才建「草稿A」(ensureDraft)
   drafts.value = await listTimetables(id)
   ttId.value = drafts.value[0]?.id ?? null
-  // 這份草稿正開放給國小導師調整時提醒(v1.9.0);取不到不影響排課
+  // 這份草稿正開放給小學班主任調整時提醒(v1.9.0);取不到不影響排課
   homeroomWin.value = (await getHomeroomAdmin(id).catch(() => null))?.window ?? null
   classId.value = cs[0]?.id ?? null
   grade.value = cs[0]?.grade ?? null
@@ -506,9 +506,9 @@ function onKey(ev: KeyboardEvent) {
 
     <template v-else>
       <n-alert v-if="homeroomBusy && homeroomWin" type="warning" data-testid="wb-homeroom">
-        「{{ homeroomWin.timetable_name }}」{{ homeroomWin.state === 'open' ? '正開放' : '將開放' }}給國小導師調整
+        「{{ homeroomWin.timetable_name }}」{{ homeroomWin.state === 'open' ? '正開放' : '將開放' }}給小學班主任調整
         (到 {{ whenText(homeroomWin.closes_at) }})。你在這裡改這份草稿沒問題,
-        但不要拿它重跑自動排課,導師換好的會被蓋掉。
+        但不要拿它重跑自動排課,班主任換好的會被蓋掉。
       </n-alert>
       <n-space align="center">
         <n-radio-group :value="view" @update:value="(v: 'class'|'teacher'|'room') => { view = v; onViewChange() }">

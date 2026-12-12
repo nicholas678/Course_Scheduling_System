@@ -60,7 +60,7 @@ class LeaveType(enum.StrEnum):
     training = "training"                 # 進修
     other = "other"                       # 其他(v1.4.15,事由必填)
     # 調課(未請假,v1.4.5):老師沒請假,只是和別人調課。借用假單的資料結構(只展開選定的節次),
-    # 但不算請假——不出現在請假登記、不產生代導、不讓人整天「不在」,處置只能是調課
+    # 但不算請假——不出現在請假登記、不產生代班主任、不讓人整天「不在」,處置只能是調課
     swap_only = "swap_only"
 
 
@@ -217,14 +217,14 @@ class AffectedPeriod(Base):
 
 
 class HomeroomCover(Base):
-    """代導(v1.4.0):導師請假那天,由誰代他帶班(早自習、午休、導師時間、放學)。
+    """代班主任(v1.4.0):班主任請假那天,由誰代他帶班(早自習、午休、班主任時間、放學)。
 
-    和 `AffectedPeriod` 不同,它**以天為單位、與課表無關**——導師當天一節課都沒有,
-    班上照樣需要有人帶。請假登記時,依「請假教師是哪些班的導師」×「請假期間的上課日」
-    各展開一筆。半天假也要代導,記下該日的請假時段,統計時「全天」「半天」分開算,
-    代導費怎麼給由學校自己換算(各縣市標準不同,系統不算錢)。
+    和 `AffectedPeriod` 不同,它**以天為單位、與課表無關**——班主任當天一節課都沒有,
+    班上照樣需要有人帶。請假登記時,依「請假教師是哪些班的班主任」×「請假期間的上課日」
+    各展開一筆。半天假也要代班主任,記下該日的請假時段,統計時「全天」「半天」分開算,
+    代班主任費怎麼給由學校自己換算(各縣市標準不同,系統不算錢)。
 
-    同樣是快照:班名、年級在展開當下寫死,事後改班名或換導師不影響已登記的代導。
+    同樣是快照:班名、年級在展開當下寫死,事後改班名或換班主任不影響已登記的代班主任。
     """
 
     __tablename__ = "homeroom_covers"
@@ -253,7 +253,7 @@ class HomeroomCover(Base):
     to_time: Mapped[time | None] = mapped_column(Time, nullable=True)
 
     status: Mapped[str] = mapped_column(String(20), default=AffectedStatus.pending.value)
-    no_cover: Mapped[bool] = mapped_column(Boolean, default=False)  # 已確認「不需代導」
+    no_cover: Mapped[bool] = mapped_column(Boolean, default=False)  # 已確認「不需代班主任」
     handler_teacher_id: Mapped[int | None] = mapped_column(
         ForeignKey("teachers.id", ondelete="SET NULL"), nullable=True, index=True
     )

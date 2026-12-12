@@ -93,7 +93,7 @@ function shortDate(iso: string): string {
 
 const semesterOptions = computed(() => semesters.value.map((s) => ({ label: s.label, value: s.id })))
 
-// 只顯示有節次或有代導的假單(已銷假的收起來)
+// 只顯示有節次或有代班主任的假單(已銷假的收起來)
 const registeredLeaves = computed(() =>
   leaves.value.filter((l) => l.status === 'registered'
     && (l.affected_count > 0 || l.homeroom_covers.length > 0)))
@@ -109,7 +109,7 @@ function lastDayOf(l: LeaveRequest): string {
   return days.sort()[days.length - 1]
 }
 
-// 已結束(最後一天在今天以前)而且沒有待處理節次、待代導 → 收起來
+// 已結束(最後一天在今天以前)而且沒有待處理節次、待代班主任 → 收起來
 function isDone(l: LeaveRequest, today: string): boolean {
   return l.pending_count === 0 && l.cover_pending_count === 0 && lastDayOf(l) < today
     && !touchedLeaveIds.value.has(l.id)
@@ -126,7 +126,7 @@ const activeLeaves = computed(() => {
   return registeredLeaves.value.filter((l) => !isDone(l, today))
 })
 
-// 沒有請假的調課(v1.4.5):只能選調課,不產生代導,不出現在請假登記
+// 沒有請假的調課(v1.4.5):只能選調課,不產生代班主任,不出現在請假登記
 function isSwapOnly(l: LeaveRequest | undefined): boolean {
   return l?.leave_type === 'swap_only'
 }
@@ -134,7 +134,7 @@ function isSwapOnly(l: LeaveRequest | undefined): boolean {
 function leaveTitle(l: LeaveRequest): string {
   const parts = [l.teacher_name, l.leave_type_label]
   if (l.affected_count) parts.push(`待處理 ${l.pending_count} 節`)
-  if (l.homeroom_covers.length) parts.push(`待代導 ${l.cover_pending_count} 天`)
+  if (l.homeroom_covers.length) parts.push(`待代班主任 ${l.cover_pending_count} 天`)
   return parts.join(' · ')
 }
 
@@ -493,7 +493,7 @@ async function assignSwap(
   }
 }
 
-// 整批指派代課:導師請整天或好幾天假,同一位代課老師接下所有節次(日薪代課常見)。
+// 整批指派代課:班主任請整天或好幾天假,同一位代課老師接下所有節次(日薪代課常見)。
 // 逐節點要點幾十次;這裡一次派完,派不成的節次(代課老師那節有課)列出來另外找人。
 const batchShow = ref(false)
 const batchLeave = ref<LeaveRequest | null>(null)
@@ -638,13 +638,13 @@ async function undo(p: AffectedPeriod) {
   await reload()
 }
 
-// ── 代導(v1.4.0):導師請假那天由誰代他帶班。以天為單位,有課的老師也能代導 ──
+// ── 代班主任(v1.4.0):班主任請假那天由誰代他帶班。以天為單位,有課的老師也能代班主任 ──
 const coverOpenId = ref<number | null>(null)
 const coverOptions = ref<CoverOption[]>([])
 const coverTeacher = ref<number | null>(null)
 const coverBusy = ref(false)
 
-// 下拉選單依序分組:同年級導師 → 該班任課老師 → 其他老師
+// 下拉選單依序分組:同年級班主任 → 該班任課老師 → 其他老師
 const coverSelectOptions = computed(() => {
   const groups: (SelectGroupOption & { children: SelectOption[] })[] = []
   for (const o of coverOptions.value) {
@@ -686,11 +686,11 @@ async function assignCoverTo(c: HomeroomCover, wholeLeave: boolean) {
       c.id, { handler_teacher_id: coverTeacher.value, whole_leave: wholeLeave })
     if (r.skipped.length) {
       message.warning(
-        `已指派 ${name} 代導 ${r.assigned} 天;沒派成:`
+        `已指派 ${name} 代班主任 ${r.assigned} 天;沒派成:`
         + r.skipped.map((x) => `${shortDate(x.date)}(${x.reason})`).join('、'),
         { duration: 8000 })
     } else {
-      message.success(`已指派 ${name} 代導 ${c.class_name}(${r.assigned} 天)`)
+      message.success(`已指派 ${name} 代班主任 ${c.class_name}(${r.assigned} 天)`)
     }
     coverOpenId.value = null
     await reload()
@@ -704,7 +704,7 @@ async function assignCoverTo(c: HomeroomCover, wholeLeave: boolean) {
 async function markNoCover(c: HomeroomCover) {
   try {
     await assignCover(c.id, { no_cover: true })
-    message.success(`${shortDate(c.date)} ${c.class_name} 設為不需代導`)
+    message.success(`${shortDate(c.date)} ${c.class_name} 設為不需代班主任`)
     coverOpenId.value = null
     await reload()
   } catch (e) {
@@ -715,7 +715,7 @@ async function markNoCover(c: HomeroomCover) {
 async function undoCover(c: HomeroomCover) {
   try {
     await clearCover(c.id)
-    message.info('已撤回,退回待代導')
+    message.info('已撤回,退回待代班主任')
     await reload()
   } catch (e) {
     message.error((e as ApiError).message || '撤回失敗')
@@ -733,7 +733,7 @@ function printCovers(ids: number[]) {
 }
 
 const COVER_STATUS: Record<HomeroomCover['status'], { type: string; label: string }> = {
-  pending: { type: 'warning', label: '待代導' },
+  pending: { type: 'warning', label: '待代班主任' },
   resolved: { type: 'success', label: '已安排' },
   completed: { type: 'info', label: '已完成' },
   cancelled: { type: 'default', label: '已取消' },
@@ -874,7 +874,7 @@ function candidateTagType(c: Candidate): string {
                 v-if="coverPrintIds(l).length" size="small" data-testid="sub-print-leave-cover"
                 @click="printCovers(coverPrintIds(l))"
               >
-                列印代導單({{ coverPrintIds(l).length }} 天)
+                列印代班主任單({{ coverPrintIds(l).length }} 天)
               </n-button>
             </n-space>
           </template>
@@ -1287,13 +1287,13 @@ function candidateTagType(c: Candidate): string {
             </div>
           </n-space>
 
-          <!-- 代導(v1.4.0):請假的是導師,他帶的班每天要有人帶 -->
+          <!-- 代班主任(v1.4.0):請假的是班主任,他帶的班每天要有人帶 -->
           <div
             v-if="l.homeroom_covers.length" :class="['covers', { 'covers-sep': l.affected_count }]"
             data-testid="sub-covers"
           >
-            <n-text strong>代導</n-text>
-            <n-text depth="3">({{ l.teacher_name }} 是導師,請假期間每天要有人帶班)</n-text>
+            <n-text strong>代班主任</n-text>
+            <n-text depth="3">({{ l.teacher_name }} 是班主任,請假期間每天要有人帶班)</n-text>
             <div v-for="c in l.homeroom_covers" :key="c.id" class="cover" data-testid="sub-cover">
               <n-space align="center" :wrap="false">
                 <n-tag
@@ -1309,13 +1309,13 @@ function candidateTagType(c: Candidate): string {
                   v-if="c.no_cover || c.handler_name" type="success"
                   data-testid="sub-cover-handler"
                 >
-                  {{ c.no_cover ? '不需代導' : `代導 → ${c.handler_name}` }}
+                  {{ c.no_cover ? '不需代班主任' : `代班主任 → ${c.handler_name}` }}
                 </n-text>
                 <n-button
                   v-if="c.status === 'pending'" size="small" type="primary"
                   data-testid="sub-cover-handle" @click="openCover(c)"
                 >
-                  {{ coverOpenId === c.id ? '收合' : c.is_past ? '補登代導' : '安排代導' }}
+                  {{ coverOpenId === c.id ? '收合' : c.is_past ? '補登代班主任' : '安排代班主任' }}
                 </n-button>
                 <n-button
                   v-else-if="c.status === 'resolved'" size="small" tertiary
@@ -1327,7 +1327,7 @@ function candidateTagType(c: Candidate): string {
                   v-if="c.handler_name && c.status !== 'cancelled'" size="small" tertiary
                   data-testid="sub-cover-print" @click="printCovers([c.id])"
                 >
-                  列印代導單
+                  列印代班主任單
                 </n-button>
               </n-space>
 
@@ -1337,15 +1337,15 @@ function candidateTagType(c: Candidate): string {
               >
                 <n-space vertical size="small">
                   <n-alert v-if="c.is_past" type="info" :bordered="false" data-testid="sub-cover-backfill-hint">
-                    這一天已經過了:補登後直接列入代導統計,不會通知老師。補登後就不能再修改或撤回。
+                    這一天已經過了:補登後直接列入代班主任統計,不會通知老師。補登後就不能再修改或撤回。
                   </n-alert>
                   <n-text depth="3">
-                    代導不是上課,有課的老師也可以代導;當天整天請假的老師不會列出。
+                    代班主任不是上課,有課的老師也可以代班主任;當天整天請假的老師不會列出。
                   </n-text>
                   <n-space align="center">
                     <n-select
                       v-model:value="coverTeacher" :options="coverSelectOptions" filterable
-                      placeholder="選擇代導老師(可打字搜尋)" style="width: 300px"
+                      placeholder="選擇代班主任老師(可打字搜尋)" style="width: 300px"
                       data-testid="sub-cover-teacher"
                     />
                     <n-button
@@ -1366,7 +1366,7 @@ function candidateTagType(c: Candidate): string {
                   <n-space size="small" align="center">
                     <n-text depth="3">或</n-text>
                     <n-button size="tiny" data-testid="sub-cover-none" @click="markNoCover(c)">
-                      不需代導
+                      不需代班主任
                     </n-button>
                     <n-text depth="3">(例如整班校外教學)</n-text>
                   </n-space>

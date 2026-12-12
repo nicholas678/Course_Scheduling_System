@@ -1026,7 +1026,7 @@ class _Model:
                 if tid in self.courses[ci].teacher_ids
             ]
             if not cis:
-                continue  # 導師沒教這個班 → 這條軟約束無從滿足,不列入懲罰
+                continue  # 班主任沒教這個班 → 這條軟約束無從滿足,不列入懲罰
             for weekday in range(1, table.num_weekdays + 1):
                 day = table.slots_on(weekday)
                 if not day:

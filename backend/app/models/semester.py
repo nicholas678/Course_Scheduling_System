@@ -71,8 +71,8 @@ class Semester(Base):
     @property
     def label(self) -> str:
         if self.is_tutoring:
-            return f"{self.academic_year} 學年度{TERM_NAMES[self.term]}"
-        return f"{self.academic_year} 學年度第 {self.term} 學期"
+            return f"{self.academic_year + 1911}-{self.academic_year + 1912} 學年度{TERM_NAMES[self.term]}"
+        return f"{self.academic_year + 1911}-{self.academic_year + 1912} 學年度第 {self.term} 學期"
 
     @property
     def sort_date(self) -> date:

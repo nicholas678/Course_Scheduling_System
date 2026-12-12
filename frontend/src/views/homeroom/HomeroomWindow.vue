@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// 導師調整課表(v1.9.0,組長):選一份草稿、設定開放期間(到幾點幾分截止),
-// 期間內國小班的導師可以把自己班、自己的兩節課互換;組長看異動、退回,確認後照常發布。
+// 班主任調整課表(v1.9.0,組長):選一份草稿、設定開放期間(到幾點幾分截止),
+// 期間內小學班的班主任可以把自己班、自己的兩節課互換;組長看異動、退回,確認後照常發布。
 import {
   NAlert, NButton, NDataTable, NDatePicker, NEmpty, NPopconfirm, NSelect, NSpace, NTag, NText,
   useMessage,
@@ -77,7 +77,7 @@ async function onSave() {
       opens_at: toLocalInput(range.value[0]),
       closes_at: toLocalInput(range.value[1]),
     })
-    message.success('已開放給國小導師調整')
+    message.success('已開放給小學班主任調整')
     await reload()
   } catch (e) {
     message.error(swapErrorText(e))
@@ -90,7 +90,7 @@ async function onClose() {
   if (sid.value === null) return
   try {
     admin.value = await closeHomeroomWindow(sid.value)
-    message.success('已結束開放,導師不能再調整')
+    message.success('已結束開放,班主任不能再調整')
     await reload()
   } catch (e) {
     message.error(swapErrorText(e))
@@ -122,7 +122,7 @@ const STATE_TYPES = { upcoming: 'default', open: 'success', closed: 'warning', p
 
 const rosterColumns = computed<DataTableColumns<RosterRow>>(() => [
   { title: '班級', key: 'class_name', width: 80 },
-  { title: '導師', key: 'teacher_name', width: 100, render: (r) => r.teacher_name ?? '—' },
+  { title: '班主任', key: 'teacher_name', width: 100, render: (r) => r.teacher_name ?? '—' },
   { title: '登入帳號', key: 'username', width: 120, render: (r) => r.username ?? '—' },
   {
     title: '狀態', key: 'status', width: 150,
@@ -145,7 +145,7 @@ const rosterColumns = computed<DataTableColumns<RosterRow>>(() => [
 const swapColumns = computed<DataTableColumns<HomeroomSwap>>(() => [
   { title: '時間', key: 'created_at', width: 130, render: (s) => whenText(s.created_at) },
   { title: '班級', key: 'class_name', width: 70 },
-  { title: '導師', key: 'teacher_name', width: 90 },
+  { title: '班主任', key: 'teacher_name', width: 90 },
   {
     title: '內容', key: 'text',
     render: (s) => h('span', { style: s.reverted_at ? 'text-decoration: line-through; opacity: 0.6' : '' },
@@ -170,14 +170,14 @@ const swapColumns = computed<DataTableColumns<HomeroomSwap>>(() => [
 <template>
   <n-space vertical size="large">
     <n-space align="center" justify="space-between">
-      <h2 style="margin: 0">導師調整課表</h2>
+      <h2 style="margin: 0">班主任調整課表</h2>
       <n-select
         :value="sid" :options="semesterOptions" style="width: 220px"
         @update:value="onSemesterChange"
       />
     </n-space>
     <n-text depth="3">
-      只開放給國小班的導師:在開放期間,導師可以把自己班裡、只有自己上的兩節課互換
+      只開放給小學班的班主任:在開放期間,班主任可以把自己班裡、只有自己上的兩節課互換
       (例如星期一的數學和星期二的國語),不能排進空堂,也不能動科任、分組、鎖定的課。
       換好之後由你確認、退回不要的,再照常到「版本與發布」發布。
     </n-text>
@@ -194,7 +194,7 @@ const swapColumns = computed<DataTableColumns<HomeroomSwap>>(() => [
         </n-space>
         <n-text v-else depth="3">這學期還沒有開放。</n-text>
         <n-alert v-if="win?.state === 'published'" type="info">
-          「{{ win.timetable_name }}」已經發布,導師不能再調整。要再開放,請選一份草稿重新設定。
+          「{{ win.timetable_name }}」已經發布,班主任不能再調整。要再開放,請選一份草稿重新設定。
         </n-alert>
 
         <n-empty v-if="!drafts.length" description="這學期還沒有草稿,請先排好課表(排課工作台或自動排課)" />
@@ -209,31 +209,31 @@ const swapColumns = computed<DataTableColumns<HomeroomSwap>>(() => [
             data-testid="hw-range"
           />
           <n-button type="primary" :loading="saving" :disabled="!ttId || !range" data-testid="hw-save" @click="onSave">
-            {{ win && win.state !== 'published' ? '更新開放設定' : '開放給導師調整' }}
+            {{ win && win.state !== 'published' ? '更新開放設定' : '開放給班主任調整' }}
           </n-button>
           <n-popconfirm v-if="win && (win.state === 'open' || win.state === 'upcoming')" @positive-click="onClose">
             <template #trigger>
               <n-button data-testid="hw-close">提早結束</n-button>
             </template>
-            現在就結束,導師不能再調整?
+            現在就結束,班主任不能再調整?
           </n-popconfirm>
         </n-space>
         <n-text depth="3">
           截止時間到分(例如 23:59),時間到就不能再換。開放期間你在排課工作台改這份草稿也可以,
-          但不要拿它重跑自動排課,導師換好的會被蓋掉。
+          但不要拿它重跑自動排課,班主任換好的會被蓋掉。
         </n-text>
       </n-space>
     </section>
 
     <section>
-      <h3>國小導師名單</h3>
+      <h3>小學班主任名單</h3>
       <n-alert v-if="notReady" type="warning" style="margin-bottom: 8px" data-testid="hw-not-ready">
-        有 {{ notReady }} 班的導師還不能使用。導師、帳號都在
+        有 {{ notReady }} 班的班主任還不能使用。班主任、帳號都在
         <router-link :to="{ name: 'basedata' }">教師/班級/科目/場地</router-link>
-        設定:班級的「導師」欄位每學期各自設定,教師的「登入帳號」可以建立、重設密碼或停用。
-        還沒改過初始密碼的,導師第一次登入時會要求先改密碼。
+        設定:班級的「班主任」欄位每學期各自設定,教師的「登入帳號」可以建立、重設密碼或停用。
+        還沒改過初始密碼的,班主任第一次登入時會要求先改密碼。
       </n-alert>
-      <n-empty v-if="!admin?.roster.length" description="這學期沒有學制為國小的班級" />
+      <n-empty v-if="!admin?.roster.length" description="這學期沒有學制為小學的班級" />
       <n-data-table
         v-else :columns="rosterColumns" :data="admin.roster" :row-key="(r: RosterRow) => r.class_id"
         size="small" data-testid="hw-roster"
@@ -241,8 +241,8 @@ const swapColumns = computed<DataTableColumns<HomeroomSwap>>(() => [
     </section>
 
     <section>
-      <h3>導師換過的課</h3>
-      <n-text v-if="!swaps.length" depth="3">還沒有導師換過課。</n-text>
+      <h3>班主任換過的課</h3>
+      <n-text v-if="!swaps.length" depth="3">還沒有班主任換過課。</n-text>
       <n-data-table
         v-else :columns="swapColumns" :data="swaps" :row-key="(s: HomeroomSwap) => s.id"
         size="small" data-testid="hw-swaps"

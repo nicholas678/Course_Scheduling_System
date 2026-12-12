@@ -35,7 +35,7 @@ from app.models.timetable import ScheduleEntry, Timetable, TimetableStatus
 # 各學制最高年級(進位後超過即畢業)
 TRACK_MAX_GRADE = {
     ClassTrack.elementary.value: 6,
-    ClassTrack.junior_high.value: 3,
+    ClassTrack.junior_high.value: 6,
     ClassTrack.senior_high.value: 3,
     ClassTrack.comprehensive.value: 3,
     ClassTrack.vocational.value: 3,

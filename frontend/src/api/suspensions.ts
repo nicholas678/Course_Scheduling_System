@@ -30,7 +30,7 @@ export interface SuspensionIn {
 
 export interface SuspensionSaved {
   item: Suspension
-  /** 停課時段裡已經安排好的請假節次、調課補課、代導(系統不自動改) */
+  /** 停課時段裡已經安排好的請假節次、調課補課、代班主任(系統不自動改) */
   conflicts: string[]
 }
 
@@ -52,7 +52,7 @@ export interface FreedLesson {
   teacher_name: string
   class_names: string
   subject_name: string
-  homeroom: boolean // 停課班級的導師(可能要隨隊)
+  homeroom: boolean // 停課班級的班主任(可能要隨隊)
   on_leave: boolean // 當天這個時段請假,不能用
 }
 export interface FreedTeacher {

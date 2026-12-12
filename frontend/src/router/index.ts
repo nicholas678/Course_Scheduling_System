@@ -38,7 +38,7 @@ const routes = [
     component: () => import('@/views/substitution/SlipsPrint.vue'),
   },
   {
-    // 代導通知單列印頁(v1.4.0):一位代導老師一張
+    // 代班主任通知單列印頁(v1.4.0):一位代班主任老師一張
     path: '/homeroom-cover-slips/print',
     name: 'homeroom-cover-slips-print',
     component: () => import('@/views/substitution/CoverSlipsPrint.vue'),
@@ -137,7 +137,7 @@ const routes = [
         component: () => import('@/views/substitution/DaySwaps.vue'),
       },
       {
-        // 導師調整課表(v1.9.0):組長開放、看異動;國小導師調整自己班
+        // 班主任調整課表(v1.9.0):組長開放、看異動;小學班主任調整自己班
         path: 'scheduling/homeroom',
         name: 'homeroom-window',
         component: () => import('@/views/homeroom/HomeroomWindow.vue'),
@@ -187,7 +187,7 @@ const AUTH_PAGES = new Set(['login', 'change-password'])
 
 // 全域守衛:管控登入、強制改密、首次登入引導至設定精靈
 // 純教師帳號可進入的頁面(請假是教師自己要做的事)
-// 國小導師調整課表(v1.9.0):不是國小導師的老師進去只會看到「還沒有開放」
+// 小學班主任調整課表(v1.9.0):不是小學班主任的老師進去只會看到「還沒有開放」
 const TEACHER_PAGES = new Set(['timetable-query', 'leaves', 'substitution-stats', 'my-homeroom'])
 
 router.beforeEach(async (to) => {

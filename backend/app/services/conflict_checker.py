@@ -125,7 +125,7 @@ class _Checker:
     def _slot(self, pmap: dict[tuple[int, int], Period], weekday: int, pno: int) -> str:
         """人話時段標籤:用節次表裡的名稱(早自習/午休/第一節),而非內部 period_no。
 
-        period_no 是含早自習/午休的內部索引(國中範本第一節的 period_no 是 2),
+        period_no 是含早自習/午休的內部索引(中學範本第一節的 period_no 是 2),
         直接顯示會與教學組長的認知不符。
         """
         p = pmap.get((weekday, pno))
@@ -135,8 +135,8 @@ class _Checker:
     def _occ_desc(occ: _Occ, table_id: int) -> str:
         """對方那一節的說明;跨節次表時補上它實際的時間。
 
-        跨表是以牆鐘重疊判定的,兩邊的節次名稱對不起來(國小第五節 13:30 會撞到
-        國中第六節 14:05)——只寫「第五節已有課」使用者會找不到那堂課在哪裡。
+        跨表是以牆鐘重疊判定的,兩邊的節次名稱對不起來(小學第五節 13:30 會撞到
+        中學第六節 14:05)——只寫「第五節已有課」使用者會找不到那堂課在哪裡。
         """
         if occ.table_id != table_id and occ.start and occ.end:
             return f"{occ.desc}({occ.start:%H:%M}–{occ.end:%H:%M})"
@@ -433,7 +433,7 @@ def check_placements(
     placements: list[Placement],
     ignore_entry_ids: set[int],
 ) -> list[Conflict]:
-    """一次檢查好幾格要放的位置(例:導師互換兩節課,v1.9.0)。
+    """一次檢查好幾格要放的位置(例:班主任互換兩節課,v1.9.0)。
 
     被搬動的格位放進 ignore_entry_ids;每日上限與自動排課用同一個值。
     """

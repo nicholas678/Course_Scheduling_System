@@ -12,7 +12,7 @@ const loading = ref(true)
 
 // 只列已安排的處置(通知單是公告安排,待處理的不上榜)
 const rows = computed<LogEntry[]>(() => (board.value?.entries ?? []).filter((e) => e.disposed))
-// 代導(v1.4.0):同樣只公告已安排代導老師的班
+// 代班主任(v1.4.0):同樣只公告已安排代班主任老師的班
 const covers = computed(() =>
   (board.value?.homeroom_covers ?? []).filter((c) => c.handler_name && c.status !== 'cancelled'))
 const dateLabel = computed(() =>
@@ -112,7 +112,7 @@ onMounted(async () => {
 
       <table v-if="covers.length" class="grid covers" data-testid="print-covers">
         <thead>
-          <tr><th>代導班級</th><th>時段</th><th>原導師</th><th>假別</th><th>代導教師</th></tr>
+          <tr><th>代班主任班級</th><th>時段</th><th>原班主任</th><th>假別</th><th>代班主任</th></tr>
         </thead>
         <tbody>
           <tr v-for="c in covers" :key="c.id" data-testid="print-cover-row">
