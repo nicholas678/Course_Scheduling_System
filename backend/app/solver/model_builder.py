@@ -68,6 +68,25 @@ _ENGLISH_FAMILY_NAMES = frozenset({"英文", "全英授課"})
 # 佢係 cap 調高(例如 2)時嘅保險,確保 single-only 語意唔會靜靜雞失效。
 NET_SINGLE_ONLY = False
 
+# [本地修補] 學校村大球場可用星期:1=星期一…5=星期五,()=冇村場(預設)。
+# 一日寫 (4,),多日寫 (2, 3)。體育場地逐節揀(見 _h3_room):
+# 有蓋操場+籃球場全週可用,同一節最多兩班;村場只准喺 VILLAGE_PITCH_DAYS
+# 嗰幾日用,嗰幾日最多三班。改日子:改呢個常數,同時行
+# setup_rooms_subjects.py --village-pitch-day 2,3 建立村場,重建後生效。
+# 常數同場地唔一致都唔會出錯:有場冇日子=村場唔用;有日子冇場=照舊兩班。
+VILLAGE_PITCH_DAYS = ()
+# 舊名相容:以前單日版 VILLAGE_PITCH_DAY = 4 咁寫都仲認(見 _village_pitch_days)。
+VILLAGE_PITCH_DAY = None
+_VILLAGE_PITCH_NAME = "學校村大球場"
+
+
+def _village_pitch_days() -> frozenset[int]:
+    """村場可用星期集合;容忍舊寫法 VILLAGE_PITCH_DAY = 4 / None。"""
+    days = set(VILLAGE_PITCH_DAYS or ())
+    if VILLAGE_PITCH_DAY:
+        days.add(VILLAGE_PITCH_DAY)
+    return frozenset(d for d in days if 1 <= d <= 5)
+
 
 class SolverInputError(Exception):
     """問題描述本身不合法(通常 pre-flight 應先攔下)。"""
@@ -350,6 +369,8 @@ class _Model:
         self.x: dict[tuple[int, int], list[cp_model.IntVar]] = {}
         self.occ: dict[tuple[int, Cell], cp_model.IntVar] = {}
         self.y: dict[tuple[int, int], cp_model.IntVar] = {}  # (assignment_id, room_id)
+        # [本地修補] 體育逐節場地:(assignment_id, weekday, period_no, room_id) → z
+        self.pe_room_z: dict[tuple[int, int, int, int], cp_model.IntVar] = {}
         self.drop: dict[tuple[int, int], cp_model.IntVar] = {}  # (ci, li) → 未排入
         # ci → 該課完全無處可排的原因(部分排課下不 raise,列入未排清單並註明,M6-3)
         self.blocked: dict[int, str] = {}
@@ -502,6 +523,14 @@ class _Model:
                 if a.room_id is not None or not a.required_room_type:
                     continue
                 rooms = _candidate_rooms(self.problem, a)
+                if a.subject_name == "體育":
+                    # [本地修補] 體育唔成學期綁死一個場,逐節喺 _h3_room 揀
+                    # (村場只限某一日,綁死會逼成班體育全排嗰日)。
+                    if not rooms:
+                        raise SolverInputError(
+                            f"「{a.subject_name}」需要 {a.required_room_type} 類型場地,但學期內沒有"
+                        )
+                    continue
                 if not rooms:
                     raise SolverInputError(
                         f"「{a.subject_name}」需要 {a.required_room_type} 類型場地,但學期內沒有"
@@ -625,6 +654,21 @@ class _Model:
                     if a.room_id is not None:
                         by_room.setdefault(a.room_id, []).append(
                             (weeks, (course.table.id, slot, o)))
+                        continue
+                    if a.subject_name == "體育" and a.room_id is None and a.required_room_type:
+                        # [本地修補] 體育逐節揀場:每節恰用一個戶外場;
+                        # 村場只准 VILLAGE_PITCH_DAYS 嗰幾日,其餘日子唔入候選。
+                        cand = [rid for rid in _candidate_rooms(self.problem, a)
+                                if self.problem.rooms[rid].name != _VILLAGE_PITCH_NAME
+                                or slot.weekday in _village_pitch_days()]
+                        zs = []
+                        for rid in cand:
+                            z = self.m.new_bool_var(
+                                f"zpe{a.id}_{rid}_{slot.weekday}_{slot.period_no}")
+                            zs.append(z)
+                            self.pe_room_z[(a.id, slot.weekday, slot.period_no, rid)] = z
+                            by_room.setdefault(rid, []).append((weeks, (course.table.id, slot, z)))
+                        self.m.add(sum(zs) == o)
                         continue
                     for rid in rooms_of_assignment.get(a.id, []):
                         yv = self.y[(a.id, rid)]
@@ -1077,6 +1121,12 @@ class _Model:
                 span = len(chosen.cells)
                 for a in course.assignments:
                     room_id = a.room_id if a.room_id is not None else rooms_of.get(a.id)
+                    if room_id is None and a.subject_name == "體育":
+                        # [本地修補] 體育逐節場地由 pe_room_z 取返
+                        room_id = next(
+                            (rid for (aid, wd, pn, rid), zv in self.pe_room_z.items()
+                             if aid == a.id and wd == chosen.weekday
+                             and pn == chosen.period_no and solver.value(zv)), None)
                     key = (a.id, chosen.weekday, chosen.period_no, span)
                     out.append(SolvedEntry(
                         assignment_id=a.id, weekday=chosen.weekday,

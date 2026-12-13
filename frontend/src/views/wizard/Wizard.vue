@@ -210,7 +210,7 @@ function openPeriodEditor() {
           <n-space vertical>
             <n-text>設定本學期的學年度與學期別。</n-text>
             <n-space align="center">
-              <n-text>學年度</n-text>
+              <n-text>學年度（= {{ (year ?? 115) + 1911 }}-{{ (year ?? 115) + 1912 }} 學年度）</n-text>
               <n-input-number v-model:value="year" data-testid="wizard-year" :min="100" :max="200" :disabled="!!semesterId" style="width: 120px" />
               <n-select v-model:value="term" :options="termOptions" :disabled="!!semesterId" style="width: 140px" />
             </n-space>

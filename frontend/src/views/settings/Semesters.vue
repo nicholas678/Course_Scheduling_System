@@ -266,7 +266,7 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
 
       <n-card title="建立學期">
         <n-space align="center" :wrap="true">
-          <n-text>學年度（115 = 2026-2027 學年度）</n-text>
+          <n-text>學年度（= {{ (form.academic_year ?? 115) + 1911 }}-{{ (form.academic_year ?? 115) + 1912 }} 學年度）</n-text>
           <n-input-number v-model:value="form.academic_year" :min="100" :max="200" style="width: 120px" />
           <n-select
             v-model:value="form.term" :options="termOptions" style="width: 130px"
@@ -427,7 +427,7 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
     >
       <n-space vertical>
         <n-space align="center">
-          <n-text>目標學年度（115 = 2026-2027 學年度）</n-text>
+          <n-text>目標學年度（= {{ (copyForm.academic_year ?? 115) + 1911 }}-{{ (copyForm.academic_year ?? 115) + 1912 }} 學年度）</n-text>
           <n-input-number v-model:value="copyForm.academic_year" :min="100" :max="200" style="width: 120px" />
           <n-select
             v-model:value="copyForm.term" :options="termOptions" style="width: 130px"

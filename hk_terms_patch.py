@@ -13,8 +13,9 @@
 3. 中學(junior_high)最高年級由 3 改 6(香港中學六年制):
    開新學期進位嗰陣中四至中六唔會俾系統當畢業唔複製。小學維持 6。
 4. 學年顯示轉香港寫法:115 學年度顯示做「2026-2027 學年度」。
-   只改顯示標籤(學期清單、調課單/巡堂表標題);資料庫同輸入照舊用 115,
-   輸入框加提示「115 = 2026-2027 學年度」。
+   只改顯示標籤(學期清單、調課單/巡堂表標題);資料庫同輸入照舊用 115。
+   建立/複製學期同開學精靈嘅學年度輸入框標籤即時換算:
+   輸入 N 就顯示「= (N+1911)-(N+1912) 學年度」,打字即刻跟住變。
 
 冪等:重行第二次冇嘢改。作者更新之後合併有衝突或者新版加返舊字眼,
 重行一次就得。
@@ -95,9 +96,22 @@ def patch_year_display(text: str, rel: str) -> tuple[str, int]:
              'return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度第{_TERM_CN.get(sem.term, str(sem.term))}學期"'),
         ]
     elif rel == "frontend/src/views/settings/Semesters.vue":
+        # 即時換算標籤:輸入 N 顯示 = (N+1911)-(N+1912) 學年度。
+        # 舊靜態提示版同未改版都認;改完嘅標籤唔會再中任何一條(冪等)
         pairs = [
-            ("<n-text>學年度</n-text>", "<n-text>學年度（115 = 2026-2027 學年度）</n-text>"),
-            ("<n-text>目標學年度</n-text>", "<n-text>目標學年度（115 = 2026-2027 學年度）</n-text>"),
+            ("<n-text>學年度（115 = 2026-2027 學年度）</n-text>",
+             "<n-text>學年度（= {{ (form.academic_year ?? 115) + 1911 }}-{{ (form.academic_year ?? 115) + 1912 }} 學年度）</n-text>"),
+            ("<n-text>學年度</n-text>",
+             "<n-text>學年度（= {{ (form.academic_year ?? 115) + 1911 }}-{{ (form.academic_year ?? 115) + 1912 }} 學年度）</n-text>"),
+            ("<n-text>目標學年度（115 = 2026-2027 學年度）</n-text>",
+             "<n-text>目標學年度（= {{ (copyForm.academic_year ?? 115) + 1911 }}-{{ (copyForm.academic_year ?? 115) + 1912 }} 學年度）</n-text>"),
+            ("<n-text>目標學年度</n-text>",
+             "<n-text>目標學年度（= {{ (copyForm.academic_year ?? 115) + 1911 }}-{{ (copyForm.academic_year ?? 115) + 1912 }} 學年度）</n-text>"),
+        ]
+    elif rel == "frontend/src/views/wizard/Wizard.vue":
+        pairs = [
+            ("<n-text>學年度</n-text>",
+             "<n-text>學年度（= {{ (year ?? 115) + 1911 }}-{{ (year ?? 115) + 1912 }} 學年度）</n-text>"),
         ]
     else:
         return text, 0
