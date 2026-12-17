@@ -309,18 +309,56 @@ class Day:
         PostgreSQL 並不保證。分組巡堂單的編號要每次都對到同一個社團,故以配課 id 為準。
         """
         out = []
+        member_names: list[str] = []
         for e in self.entries:
             if not (e.period_no <= period_no < e.period_no + e.span) or not self.runs(e, period_no):
                 continue
-            if any(m.class_unit_id == class_id for m in e.assignment.scheduling_unit.members):
+            members = e.assignment.scheduling_unit.members
+            if any(m.class_unit_id == class_id for m in members):
                 out.append((e.course_assignment_id, self._lesson(e, period_no)))
-        return [lesson for _, lesson in sorted(out, key=lambda x: x[0])]
+                member_names = [m.class_unit.name for m in members]
+        lessons = [lesson for _, lesson in sorted(out, key=lambda x: x[0])]
+        # [本地修補] 大小班拆班分開顯示(2026-12-14 用戶截圖投訴巡堂表
+        # 大小班冇分開):宿主班+小班跑班群組兩筆配課,原本大班格同小班格
+        # 都顯示兩個老師同小班教室。按房名揀返自己班嗰筆(小班筆綁
+        # 「N年級小班教室」,宿主筆冇綁),同 timetable_export 一致。
+        # 全英授課例外:兩筆都冇綁小班教室,小班併入大班上——宿主格
+        # 顯示兩位老師,小班格寫「併入大班」唔顯示老師。
+        smalls = [n for n in member_names
+                  if n.endswith("sc") or "小班" in n]
+        if len(lessons) == 2 and lessons[0].is_group \
+                and lessons[0].unit_id == lessons[1].unit_id \
+                and len(member_names) == 2 and len(smalls) == 1:
+            own_name = next(
+                (m.class_unit.name for e in self.entries
+                 for m in e.assignment.scheduling_unit.members
+                 if m.class_unit_id == class_id), "")
+            want_small = own_name == smalls[0]
+            if all(x.subject == "全英授課" for x in lessons):
+                if want_small:
+                    return [_Lesson(
+                        unit_id=lessons[0].unit_id,
+                        unit_name=lessons[0].unit_name, is_group=True,
+                        subject="全英授課", teacher="併入大班", room="",
+                        note=lessons[0].note)]
+                merged = "／".join(dict.fromkeys(
+                    t for x in lessons for t in x.teacher.split("、") if t))
+                return [_Lesson(
+                    unit_id=lessons[0].unit_id,
+                    unit_name=lessons[0].unit_name, is_group=True,
+                    subject="全英授課", teacher=merged, room="",
+                    note=lessons[0].note)]
+            own = [x for x in lessons
+                   if ("小班" in x.room) == want_small]
+            if len(own) == 1:
+                return own
+        return lessons
 
 
 def classes_by_period_table(
     db: Session, semester_id: int,
 ) -> dict[int, tuple[PeriodTable, list[ClassUnit]]]:
-    """各班依自己的節次表分組(中小學、完全中學兩部作息不同);班級依年級、班名排序。"""
+    """各班依自己的節次表分組(小學、中學兩部作息不同);班級依年級、班名排序。"""
     by_table: dict[int, tuple[PeriodTable, list[ClassUnit]]] = {}
     for c in db.scalars(
         select(ClassUnit).where(ClassUnit.semester_id == semester_id)
