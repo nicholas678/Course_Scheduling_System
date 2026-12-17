@@ -64,7 +64,7 @@ class LiveOverview:
     date: date
     weekday: int
     time: str
-    message: str = ""   # 整體無法顯示的原因(沒有已發布課表、不在學期期間)
+    message: str = ""   # 整體無法顯示的原因(沒有已發布課表、不在學段期間)
     sections: list[LiveSection] = field(default_factory=list)
 
 
@@ -98,7 +98,7 @@ def _section(periods: list[Period], now: time) -> tuple[LiveSection, Period | No
         return LiveSection(
             "", LiveState.no_times,
             "節次表沒有填上下課時間,無法判斷現在是第幾節;"
-            "請到「基礎資料 → 學期與節次表」補上。",
+            "請到「基礎資料 → 學段與節次表」補上。",
         ), None
     regular.sort(key=lambda p: p.start_time or time.min)
     timed = [p for p in periods if p.start_time is not None]
@@ -132,16 +132,16 @@ def build(db: Session, semester_id: int, now: datetime) -> LiveOverview:
         (semester.start_date and today < semester.start_date)
         or (semester.end_date and today > semester.end_date)
     ):
-        result.message = "今天不在這個學期的起訖日期內"
+        result.message = "今天不在這個學段的起訖日期內"
         return result
     timetable = published_timetable(db, semester_id)
     if timetable is None:
-        result.message = "這個學期還沒有發布課表"
+        result.message = "這個學段還沒有發布課表"
         return result
 
     by_table = patrol_sheets.classes_by_period_table(db, semester_id)
     if not by_table:
-        result.message = "這個學期還沒有班級"
+        result.message = "這個學段還沒有班級"
         return result
     day = patrol_sheets.Day(db, semester_id, timetable.id, today)
     multi = len(by_table) > 1

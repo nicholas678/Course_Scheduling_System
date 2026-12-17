@@ -50,7 +50,7 @@ const menuOptions = computed(() => {
       label: '基礎資料',
       key: 'basedata-group',
       children: [
-        { label: menuLink('semesters', '學期與節次表'), key: 'semesters' },
+        { label: menuLink('semesters', '學段與節次表'), key: 'semesters' },
         { label: menuLink('basedata', '教師/班級/科目/場地'), key: 'basedata' },
       ],
     },

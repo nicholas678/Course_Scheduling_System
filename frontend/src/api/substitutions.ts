@@ -68,7 +68,7 @@ export interface SwapPartner {
   teaches_same_class: boolean
   blocked_reason: string // 非空 = 這位老師在請假那節就來不了
   options: SwapOption[]
-  blocked: SwapOption[] // 換不了的節次與原因(v1.4.12);已上過、不在學期內的不列
+  blocked: SwapOption[] // 換不了的節次與原因(v1.4.12);已上過、不在學段內的不列
 }
 
 export interface SwapOptions {

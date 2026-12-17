@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""香港用語改名修補:導師→班主任、代導→代班主任、國小→小學、國中→中學。
+"""香港用語改名修補:導師→班主任、代導→代班主任、國小→小學、國中→中學、學期→學段。
 
 用法:喺 repo 根目錄(D:\\Course_Scheduling_System)行
     python hk_terms_patch.py            # 真改
@@ -16,6 +16,10 @@
    只改顯示標籤(學期清單、調課單/巡堂表標題);資料庫同輸入照舊用 115。
    建立/複製學期同開學精靈嘅學年度輸入框標籤即時換算:
    輸入 N 就顯示「= (N+1911)-(N+1912) 學年度」,打字即刻跟住變。
+5. 學期改稱學段(用戶 2026-12-17):顯示字眼「學期」→「學段」
+   (學年度/學年唔郁);寒假輔導(term 3)改做正規「第 3 學段」:
+   日期唔必填、唔再禁同其他學段重疊、配課照正規學段計應授/超鐘點;
+   暑期輔導(term 4)保留輔導待遇不變。
 
 冪等:重行第二次冇嘢改。作者更新之後合併有衝突或者新版加返舊字眼,
 重行一次就得。
@@ -30,12 +34,15 @@ from pathlib import Path
 
 # 替換次序重要:長詞先換,免得「國中小」變「小學中」、「代導教師」變「代班主任教師」
 REPLACEMENTS = [
+    ("寒暑假輔導", "暑期輔導"),
+    ("寒假輔導", "第 3 學段"),
     ("國中小", "中小學"),
     ("代導教師", "代班主任"),
     ("代導", "代班主任"),
     ("導師", "班主任"),
     ("國小", "小學"),
     ("國中", "中學"),
+    ("學期", "學段"),
 ]
 
 SCAN_DIRS = ["frontend/src", "backend/app"]
@@ -86,14 +93,18 @@ def patch_year_display(text: str, rel: str) -> tuple[str, int]:
             ('return f"{self.academic_year} 學年度{TERM_NAMES[self.term]}"',
              'return f"{self.academic_year + 1911}-{self.academic_year + 1912} 學年度{TERM_NAMES[self.term]}"'),
             ('return f"{self.academic_year} 學年度第 {self.term} 學期"',
-             'return f"{self.academic_year + 1911}-{self.academic_year + 1912} 學年度第 {self.term} 學期"'),
+             'return f"{self.academic_year + 1911}-{self.academic_year + 1912} 學年度第 {self.term} 學段"'),
+            ('return f"{self.academic_year} 學年度第 {self.term} 學段"',
+             'return f"{self.academic_year + 1911}-{self.academic_year + 1912} 學年度第 {self.term} 學段"'),
         ]
     elif rel == "backend/app/services/slip_layout.py":
         pairs = [
             ('return f"{school}{sem.academic_year}學年{TERM_NAMES[sem.term]}"',
              'return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度{TERM_NAMES[sem.term]}"'),
             ('return f"{school}{sem.academic_year}學年第{_TERM_CN.get(sem.term, str(sem.term))}學期"',
-             'return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度第{_TERM_CN.get(sem.term, str(sem.term))}學期"'),
+             'return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度第{_TERM_CN.get(sem.term, str(sem.term))}學段"'),
+            ('return f"{school}{sem.academic_year}學年第{_TERM_CN.get(sem.term, str(sem.term))}學段"',
+             'return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度第{_TERM_CN.get(sem.term, str(sem.term))}學段"'),
         ]
     elif rel == "frontend/src/views/settings/Semesters.vue":
         # 即時換算標籤:輸入 N 顯示 = (N+1911)-(N+1912) 學年度。
@@ -122,6 +133,55 @@ def patch_year_display(text: str, rel: str) -> tuple[str, int]:
     return text, count
 
 
+def patch_term3_regular(text: str, rel: str) -> tuple[str, int]:
+    """term 3 由寒假輔導改正規第 3 學段:輔導待遇只剩 term 4 暑期輔導。
+
+    後端 TUTORING_TERMS 係日期必填/重疊禁令/應授計法嘅總開關;
+    前端 isTutoringTerm 控制複製學段日期處理同提示。排序推估日改 5 月
+    (第三學段約 5 月開始,排喺第 2 學段之後)。
+    複製對話框嘅 canCopySchedule 原本寫死第 1→第 2 學段先俾複製配課/
+    課表(v1.9.4),第 3 學段成段唔顯示;改做同學年、正規學段之間
+    (暑期輔導除外)、唔進位就俾複製,後端本身冇學段限制。
+    openCopy 預設目標一併改:第 1→2、第 2→3 同學年帶配課,
+    第 3→下學年第 1 學段進位。
+    """
+    count = 0
+    if rel == "backend/app/models/semester.py":
+        pairs = [
+            ("TUTORING_TERMS = frozenset({TERM_WINTER, TERM_SUMMER})",
+             "TUTORING_TERMS = frozenset({TERM_SUMMER})"),
+            ("TERM_WINTER: date(ad + 1, 1, 20)",
+             "TERM_WINTER: date(ad + 1, 5, 1)"),
+        ]
+    elif rel == "frontend/src/api/semesters.ts":
+        pairs = [
+            ("export const isTutoringTerm = (term: number) => term === 3 || term === 4",
+             "export const isTutoringTerm = (term: number) => term === 4"),
+        ]
+    elif rel == "frontend/src/views/settings/Semesters.vue":
+        pairs = [
+            # 配課/課表複製唔再寫死 1→2:同學年正規學段之間都得(1→3、2→3),
+            # 暑期輔導(term 4)照舊唔顯示
+            ("  return !!src && src.term === 1 && f.term === 2 && f.academic_year === src.academic_year\n"
+             "    && !f.grade_promotion && f.classes && f.subjects && f.teachers",
+             "  return !!src && !isTutoringTerm(src.term) && !isTutoringTerm(f.term)\n"
+             "    && f.academic_year === src.academic_year\n"
+             "    && !f.grade_promotion && f.classes && f.subjects && f.teachers"),
+            # 複製預設目標:第 2 學段去同學年第 3 學段,第 3 學段去下學年第 1 學段
+            ("  const nextTerm = sem.term === 1\n",
+             "  const nextTerm = sem.term === 1 || sem.term === 2\n"),
+            ("    term: nextTerm ? 2 : sem.term,\n",
+             "    term: nextTerm ? sem.term + 1 : sem.term === 3 ? 1 : sem.term,\n"),
+        ]
+    else:
+        return text, 0
+    for old, new in pairs:
+        if old in text:
+            text = text.replace(old, new)
+            count += 1
+    return text, count
+
+
 def main() -> int:
     dry_run = "--dry-run" in sys.argv[1:]
     root = Path.cwd()
@@ -130,7 +190,7 @@ def main() -> int:
             print(f"[錯誤] 搵唔到 {d},請喺 repo 根目錄行呢個腳本。")
             return 1
 
-    print("香港用語改名:導師→班主任、代導→代班主任、國小→小學、國中→中學、115學年顯示2026-2027學年度")
+    print("香港用語改名:導師→班主任、代導→代班主任、國小→小學、國中→中學、學期→學段、第3學段正規化、115學年顯示2026-2027學年度")
     if dry_run:
         print("(--dry-run:只列出會改嘅檔,唔寫入)")
     else:
@@ -168,6 +228,8 @@ def main() -> int:
                 text, added = patch_max_grade(text)
                 count += added
             text, added = patch_year_display(text, rel)
+            count += added
+            text, added = patch_term3_regular(text, rel)
             count += added
             if text != original:
                 changed_files += 1

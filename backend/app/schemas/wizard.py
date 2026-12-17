@@ -8,7 +8,7 @@ class WizardStateOut(BaseModel):
     completed: bool
     semester_id: int | None
     total_steps: int
-    has_semesters: bool  # 系統是否已有任何學期(輔助前端判斷是否需引導)
+    has_semesters: bool  # 系統是否已有任何學段(輔助前端判斷是否需引導)
 
 
 class WizardStateUpdate(BaseModel):

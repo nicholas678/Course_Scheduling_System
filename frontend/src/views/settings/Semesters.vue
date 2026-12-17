@@ -21,7 +21,7 @@ const semesters = ref<Semester[]>([])
 const templates = ref<Template[]>([])
 const loading = ref(false)
 
-// 建立學期表單。起訖日期是請假展開、今日看板、調代課判定的依據——少了它請假會被擋,
+// 建立學段表單。起訖日期是請假展開、今日看板、調代課判定的依據——少了它請假會被擋,
 // 而先前畫面上沒有任何地方填得了(使用者回報 #15)
 const emptyForm = () => ({
   academic_year: 115, term: 1, template_key: null as string | null,
@@ -52,7 +52,7 @@ onMounted(async () => {
 
 async function onCreateSemester() {
   if (!form.value.start_date || !form.value.end_date) {
-    message.warning('請填學期起訖日期(請假與調代課需要)')
+    message.warning('請填學段起訖日期(請假與調代課需要)')
     return
   }
   try {
@@ -63,7 +63,7 @@ async function onCreateSemester() {
       start_date: form.value.start_date,
       end_date: form.value.end_date,
     })
-    message.success('學期已建立')
+    message.success('學段已建立')
     form.value = emptyForm()
     await reload()
   } catch (e) {
@@ -71,7 +71,7 @@ async function onCreateSemester() {
   }
 }
 
-// 編輯學期:已經建好、但沒有起訖日期的學期靠這裡補(先前只能重建或改資料庫)
+// 編輯學段:已經建好、但沒有起訖日期的學段靠這裡補(先前只能重建或改資料庫)
 const showEdit = ref(false)
 const editing = ref<Semester | null>(null)
 const editForm = ref({ start_date: null as string | null, end_date: null as string | null })
@@ -85,7 +85,7 @@ function openEdit(sem: Semester) {
 async function onSaveEdit() {
   if (!editing.value) return
   if (!editForm.value.start_date || !editForm.value.end_date) {
-    message.warning('請填學期起訖日期')
+    message.warning('請填學段起訖日期')
     return
   }
   try {
@@ -93,7 +93,7 @@ async function onSaveEdit() {
       start_date: editForm.value.start_date,
       end_date: editForm.value.end_date,
     })
-    message.success('學期已更新')
+    message.success('學段已更新')
     showEdit.value = false
     await reload()
   } catch (e) {
@@ -103,14 +103,14 @@ async function onSaveEdit() {
 
 async function onDeleteSemester(id: number) {
   await deleteSemester(id)
-  message.success('學期已刪除')
+  message.success('學段已刪除')
   await reload()
 }
 
 // 新增節次表 modal
 const showAddTable = ref(false)
 const addTableTarget = ref<number | null>(null)
-// 內容從哪來:`copy:<id>` 複製這學期的某套節次表(v1.9.3)、`tpl:<key>` 學制範本、'' 空白
+// 內容從哪來:`copy:<id>` 複製這學段的某套節次表(v1.9.3)、`tpl:<key>` 學制範本、'' 空白
 const addTableForm = ref({ name: '', source: '', is_default: false })
 const addTableSourceOptions = computed(() => {
   const sem = semesters.value.find((s) => s.id === addTableTarget.value)
@@ -127,7 +127,7 @@ const addTableSourceOptions = computed(() => {
 
 function openAddTable(semesterId: number) {
   addTableTarget.value = semesterId
-  // 預設複製學期預設那一套:另開一套多半只是某幾個年級有幾節不排課,其餘作息相同
+  // 預設複製學段預設那一套:另開一套多半只是某幾個年級有幾節不排課,其餘作息相同
   const sem = semesters.value.find((s) => s.id === semesterId)
   const base = sem?.period_tables.find((t) => t.is_default) ?? sem?.period_tables[0]
   addTableForm.value = { name: '', source: base ? `copy:${base.id}` : '', is_default: false }
@@ -165,11 +165,11 @@ function editTable(id: number) {
   router.push({ name: 'period-table-editor', params: { id } })
 }
 
-// 複製到新學期
+// 複製到新學段
 const showCopy = ref(false)
 const copySource = ref<Semester | null>(null)
 
-/** 來源日期往後推半年,作為新學期的預設值(使用者仍須依實際校曆確認)。 */
+/** 來源日期往後推半年,作為新學段的預設值(使用者仍須依實際校曆確認)。 */
 function halfYearLater(day: string | null): string | null {
   if (!day) return null
   const d = new Date(day)
@@ -186,22 +186,22 @@ const emptyCopyForm = (): CopyOptions => ({
   assignments: false, timetable: false,
 })
 const copyForm = ref<CopyOptions>(emptyCopyForm())
-// 來源學期有沒有已發布的課表(複製課表用的是已發布那份)
+// 來源學段有沒有已發布的課表(複製課表用的是已發布那份)
 const sourcePublished = ref(false)
 
 async function openCopy(sem: Semester) {
   copySource.value = sem
-  // 第 1 學期多半是要開同學年的第 2 學期(v1.9.4):同一批班級,年級不進位,連配課與課表一起帶。
+  // 第 1 學段多半是要開同學年的第 2 學段(v1.9.4):同一批班級,年級不進位,連配課與課表一起帶。
   // 以前一律預設成下一學年、年級進位,組長沒改就會整批班級升一級、畢業班不見
-  const nextTerm = sem.term === 1
+  const nextTerm = sem.term === 1 || sem.term === 2
   copyForm.value = {
     ...emptyCopyForm(),
     academic_year: nextTerm ? sem.academic_year : sem.academic_year + 1,
-    term: nextTerm ? 2 : sem.term,
+    term: nextTerm ? sem.term + 1 : sem.term === 3 ? 1 : sem.term,
     grade_promotion: !nextTerm,
     assignments: nextTerm,
     timetable: nextTerm,
-    // 起訖日不可沿用來源(那是上學期的日期);往後推半年帶個起點,讓組長改而不是從零填
+    // 起訖日不可沿用來源(那是上學段的日期);往後推半年帶個起點,讓組長改而不是從零填
     start_date: halfYearLater(sem.start_date),
     end_date: halfYearLater(sem.end_date),
   }
@@ -215,26 +215,27 @@ async function openCopy(sem: Semester) {
 }
 
 // 年級進位跟著目標學年度走(v1.9.5,組長回報:舊版預設 116-1,自己改成 115-2 時開關沒跟著關,
-// 整批班級升一級):同一學年度關掉、往後的學年度打開;組長仍可以自己切換。寒暑假輔導另有規則
+// 整批班級升一級):同一學年度關掉、往後的學年度打開;組長仍可以自己切換。暑期輔導另有規則
 watch(() => copyForm.value.academic_year, (year) => {
   const src = copySource.value
   if (!src || year == null || isTutoringTerm(copyForm.value.term)) return
   copyForm.value.grade_promotion = year > src.academic_year
 })
 
-// 只有同學年第 1 學期 → 第 2 學期、年級不進位,而且班級、科目、教師都有複製時,
+// 只有同學年第 1 學段 → 第 2 學段、年級不進位,而且班級、科目、教師都有複製時,
 // 才能連配課與課表一起帶(班級換了一批,配課就沒有意義)
 const canCopySchedule = computed(() => {
   const src = copySource.value
   const f = copyForm.value
-  return !!src && src.term === 1 && f.term === 2 && f.academic_year === src.academic_year
+  return !!src && !isTutoringTerm(src.term) && !isTutoringTerm(f.term)
+    && f.academic_year === src.academic_year
     && !f.grade_promotion && f.classes && f.subjects && f.teachers
 })
 const canCopyTimetable = computed(() =>
   canCopySchedule.value && copyForm.value.assignments && copyForm.value.period_tables
   && sourcePublished.value)
 
-// 複製成寒暑假輔導(v1.4.22):通常是同一批學生 → 同一學年度、年級不進位(暑輔若是新學年的
+// 複製成暑期輔導(v1.4.22):通常是同一批學生 → 同一學年度、年級不進位(暑輔若是新學年的
 // 班級再自己打開);往後推半年的日期對輔導沒有意義,清空讓組長照校曆填
 watch(() => copyForm.value.term, (term, old) => {
   if (!isTutoringTerm(term) || isTutoringTerm(old) || !copySource.value) return
@@ -253,7 +254,7 @@ async function onCopy() {
       timetable: canCopyTimetable.value && copyForm.value.timetable,
     })
     showCopy.value = false
-    message.success('已複製到新學期')
+    message.success('已複製到新學段')
     await reload()
   } catch (e) {
     message.error((e as ApiError).detail || '複製失敗')
@@ -270,9 +271,9 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
 <template>
   <div>
     <n-space vertical size="large">
-      <h1 style="margin: 0">學期與節次表</h1>
+      <h1 style="margin: 0">學段與節次表</h1>
 
-      <n-card title="建立學期">
+      <n-card title="建立學段">
         <n-space align="center" :wrap="true">
           <n-text>學年度（= {{ (form.academic_year ?? 115) + 1911 }}-{{ (form.academic_year ?? 115) + 1912 }} 學年度）</n-text>
           <n-input-number v-model:value="form.academic_year" :min="100" :max="200" style="width: 120px" />
@@ -303,12 +304,12 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
           起訖日期依貴校校曆填寫;請假展開節次、今日看板與調代課都以它為準。
         </n-text>
         <n-text v-if="isTutoringTerm(form.term)" depth="3" style="font-size: 13px; display: block" data-testid="sem-tutoring-hint">
-          寒暑假輔導:日期不能和其他學期重疊;配課不比基本鐘點、不算超鐘點(上幾節就是幾節)。
-          通常用下方學期的「複製到新學期」比較快(老師、班級一起帶過來),再改節次表、刪掉沒有輔導的班級。
+          暑期輔導:日期不能和其他學段重疊;配課不比基本鐘點、不算超鐘點(上幾節就是幾節)。
+          通常用下方學段的「複製到新學段」比較快(老師、班級一起帶過來),再改節次表、刪掉沒有輔導的班級。
         </n-text>
       </n-card>
 
-      <n-empty v-if="!loading && semesters.length === 0" description="尚未建立任何學期" />
+      <n-empty v-if="!loading && semesters.length === 0" description="尚未建立任何學段" />
 
       <n-card v-for="sem in semesters" :key="sem.id">
         <n-space justify="space-between" align="center">
@@ -323,15 +324,15 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
             </n-tag>
           </n-space>
           <n-space>
-            <n-button size="tiny" data-testid="sem-edit" @click="openEdit(sem)">編輯學期</n-button>
+            <n-button size="tiny" data-testid="sem-edit" @click="openEdit(sem)">編輯學段</n-button>
             <n-button size="tiny" data-testid="copy-semester" @click="openCopy(sem)">
-              複製到新學期
+              複製到新學段
             </n-button>
             <n-popconfirm @positive-click="onDeleteSemester(sem.id)">
               <template #trigger>
-                <n-button size="tiny" type="error" ghost>刪除學期</n-button>
+                <n-button size="tiny" type="error" ghost>刪除學段</n-button>
               </template>
-              確定刪除此學期?其節次表將一併移除。
+              確定刪除此學段?其節次表將一併移除。
             </n-popconfirm>
           </n-space>
         </n-space>
@@ -366,14 +367,14 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
     </n-space>
 
     <!-- 視窗放在排版容器外面:n-space 會把每個子節點包一層沒有 key 的 div,
-         學期卡片數量一變(載入完成、新增、刪除)視窗就跟著換位置重掛,
+         學段卡片數量一變(載入完成、新增、刪除)視窗就跟著換位置重掛,
          正式建置下會變成關不掉(X、Esc、點視窗外都沒反應)。 -->
     <n-modal
       v-model:show="showEdit" preset="card" style="max-width: 420px"
-      :title="`編輯學期:${editing?.label ?? ''}`"
+      :title="`編輯學段:${editing?.label ?? ''}`"
     >
       <n-space vertical size="small">
-        <n-text>學期起訖日期</n-text>
+        <n-text>學段起訖日期</n-text>
         <n-space align="center">
           <n-date-picker
             v-model:formatted-value="editForm.start_date" value-format="yyyy-MM-dd"
@@ -430,7 +431,7 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
     <n-modal
       v-model:show="showCopy"
       preset="card"
-      :title="`複製「${copySource?.label}」到新學期`"
+      :title="`複製「${copySource?.label}」到新學段`"
       style="max-width: 460px"
     >
       <n-space vertical>
@@ -444,7 +445,7 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
         </n-space>
         <!-- 起訖日必填:請假展開、今日看板、代課的「已上過」判定都吃它,漏填不會報錯但整個算錯 -->
         <n-space align="center">
-          <n-text>學期起訖</n-text>
+          <n-text>學段起訖</n-text>
           <n-date-picker
             v-model:formatted-value="copyForm.start_date" value-format="yyyy-MM-dd"
             type="date" data-testid="copy-start" style="width: 150px"
@@ -456,10 +457,10 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
           />
         </n-space>
         <n-text depth="3" style="font-size: 12px">
-          已依來源學期往後推半年帶入預設值,請確認實際校曆後修改。
+          已依來源學段往後推半年帶入預設值,請確認實際校曆後修改。
         </n-text>
         <n-text v-if="isTutoringTerm(copyForm.term)" depth="3" style="font-size: 12px" data-testid="copy-tutoring-hint">
-          寒暑假輔導:日期不能和其他學期重疊。建好後到節次表改成輔導的作息(每天幾節由學校決定),
+          暑期輔導:日期不能和其他學段重疊。建好後到節次表改成輔導的作息(每天幾節由學校決定),
           刪掉沒有輔導的班級;併班上課就另外新增班級(例如「三年級輔導 A 班」)。
         </n-text>
         <n-text strong>複製項目</n-text>
@@ -493,11 +494,11 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
           </n-space>
           <n-text depth="3" style="font-size: 12px" data-testid="copy-schedule-hint">
             <template v-if="!sourcePublished">
-              這個學期還沒有發布課表,只能複製配課。
+              這個學段還沒有發布課表,只能複製配課。
             </template>
             <template v-else>
-              課表會把已發布的課表複製成一份草稿「第{{ copySource?.term }}學期課表」。
-              先到「配課管理」改好下學期有變動的課,再到排課工作台調整,檢查後發布。
+              課表會把已發布的課表複製成一份草稿「第{{ copySource?.term }}學段課表」。
+              先到「配課管理」改好下學段有變動的課,再到排課工作台調整,檢查後發布。
             </template>
             請假、代課、調課等紀錄不會複製。
           </n-text>
@@ -506,7 +507,7 @@ const statusType: Record<string, 'default' | 'success' | 'warning'> = {
           type="primary" data-testid="copy-confirm"
           :disabled="!copyForm.start_date || !copyForm.end_date" @click="onCopy"
         >
-          建立新學期
+          建立新學段
         </n-button>
       </n-space>
     </n-modal>

@@ -1,4 +1,4 @@
-// 學期與節次表 API 型別與呼叫封裝。
+// 學段與節次表 API 型別與呼叫封裝。
 
 import { apiGet, apiPost, request } from '@/api/client'
 
@@ -30,7 +30,7 @@ export interface SemesterListItem {
   status: 'preparing' | 'active' | 'archived'
   start_date: string | null
   end_date: string | null
-  is_tutoring: boolean  // 寒暑假輔導(v1.4.22):不管基本鐘點與超鐘點
+  is_tutoring: boolean  // 暑期輔導(v1.4.22):不管基本鐘點與超鐘點
 }
 
 export interface Semester extends SemesterListItem {
@@ -58,14 +58,14 @@ export const STATUS_LABELS: Record<SemesterListItem['status'], string> = {
   archived: '已封存',
 }
 
-// 學期類型。3、4 是寒暑假輔導(v1.4.22):起訖日期必填、不能和其他學期重疊
+// 學段類型。3、4 是暑期輔導(v1.4.22):起訖日期必填、不能和其他學段重疊
 export const TERM_OPTIONS = [
-  { label: '第 1 學期', value: 1 },
-  { label: '第 2 學期', value: 2 },
-  { label: '寒假輔導', value: 3 },
+  { label: '第 1 學段', value: 1 },
+  { label: '第 2 學段', value: 2 },
+  { label: '第 3 學段', value: 3 },
   { label: '暑期輔導', value: 4 },
 ]
-export const isTutoringTerm = (term: number) => term === 3 || term === 4
+export const isTutoringTerm = (term: number) => term === 4
 
 export function todayIso(): string {
   const d = new Date()
@@ -73,7 +73,7 @@ export function todayIso(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-/** 學期下拉選單需要的欄位(教師登入時來自已發布課表的學期清單,只有這幾欄)。 */
+/** 學段下拉選單需要的欄位(教師登入時來自已發布課表的學段清單,只有這幾欄)。 */
 export interface SemesterPick {
   id: number
   label: string
@@ -82,8 +82,8 @@ export interface SemesterPick {
 }
 
 /**
- * 各頁預設選的學期:今天落在起訖日期內的那一個,沒有才選清單第一個(最新的)。
- * 輔導學期常在學期進行中就先建好,只取第一個會讓每天的請假、代課都跳到還沒開始的輔導。
+ * 各頁預設選的學段:今天落在起訖日期內的那一個,沒有才選清單第一個(最新的)。
+ * 輔導學段常在學段進行中就先建好,只取第一個會讓每天的請假、代課都跳到還沒開始的輔導。
  * 呼叫端要先確認清單不是空的。
  */
 export function defaultSemester<T extends { start_date?: string | null; end_date?: string | null }>(
@@ -112,7 +112,7 @@ export const deleteSemester = (id: number) => request<void>('DELETE', `/semester
 export interface CopyOptions {
   academic_year: number
   term: number
-  // 新學期的起訖日:少了它,請假展開與今日看板的判定會失準,且畫面上看不出哪裡不對
+  // 新學段的起訖日:少了它,請假展開與今日看板的判定會失準,且畫面上看不出哪裡不對
   start_date: string | null
   end_date: string | null
   period_tables: boolean
@@ -121,8 +121,8 @@ export interface CopyOptions {
   rooms: boolean
   classes: boolean
   grade_promotion: boolean
-  constraint_config: boolean  // 軟約束權重(不帶則新學期回到預設值)
-  // v1.9.4:同學年第 1 學期 → 第 2 學期連配課、課表(已發布的複製成草稿)一起帶
+  constraint_config: boolean  // 軟約束權重(不帶則新學段回到預設值)
+  // v1.9.4:同學年第 1 學段 → 第 2 學段連配課、課表(已發布的複製成草稿)一起帶
   assignments: boolean
   timetable: boolean
 }
@@ -133,7 +133,7 @@ export const createPeriodTable = (
   semesterId: number,
   body: {
     name: string; num_weekdays?: number; is_default?: boolean; template_key?: string | null
-    copy_from_id?: number | null // 複製同學期的某套節次表(v1.9.3)
+    copy_from_id?: number | null // 複製同學段的某套節次表(v1.9.3)
   },
 ) => apiPost<PeriodTable>(`/semesters/${semesterId}/period-tables`, body)
 export const getPeriodTable = (id: number) => apiGet<PeriodTable>(`/period-tables/${id}`)

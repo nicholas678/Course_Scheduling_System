@@ -29,13 +29,13 @@ onMounted(async () => {
       <n-select
         v-model:value="currentId"
         :options="semesterOptions"
-        placeholder="選擇學期"
+        placeholder="選擇學段"
         style="width: 240px"
       />
     </n-space>
 
     <n-alert v-if="!currentId" type="info">
-      請先於「學期與節次表」建立學期,再回此頁維護教師、班級、科目與場地。
+      請先於「學段與節次表」建立學段,再回此頁維護教師、班級、科目與場地。
     </n-alert>
 
     <n-tabs v-else type="line" animated>

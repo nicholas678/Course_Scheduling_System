@@ -73,7 +73,7 @@ export function matchTray(item: TrayItem, q: string): boolean {
   return [trayTitle(item), trayTeachers(item), trayClasses(item)].some((t) => t.includes(s))
 }
 
-/** 學期裡有班級的年級(由小到大)。 */
+/** 學段裡有班級的年級(由小到大)。 */
 export function gradesOf(classes: ClassUnit[]): number[] {
   return [...new Set(classes.map((c) => c.grade))].sort((a, b) => a - b)
 }
@@ -83,7 +83,7 @@ export function classesInGrade(classes: ClassUnit[], grade: number | null): Clas
   return grade === null ? [] : classes.filter((c) => c.grade === grade)
 }
 
-/** 班級用的節次表:有指定用指定的,否則用學期預設表(與後端 resolve_period_table 相同)。 */
+/** 班級用的節次表:有指定用指定的,否則用學段預設表(與後端 resolve_period_table 相同)。 */
 export function periodTableOf(
   c: ClassUnit, tables: PeriodTable[], fallback: PeriodTable | null,
 ): PeriodTable | null {

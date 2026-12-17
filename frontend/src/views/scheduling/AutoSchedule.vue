@@ -28,7 +28,7 @@ const semesters = ref<SemesterListItem[]>([])
 const sid = ref<number | null>(null)
 const drafts = ref<TimetableBrief[]>([])
 const sourceId = ref<number | null>(null)
-// 這個學期一份課表都沒有(v1.8.4):按「開始排課」時才建「草稿A」,只是打開這頁不建
+// 這個學段一份課表都沒有(v1.8.4):按「開始排課」時才建「草稿A」,只是打開這頁不建
 const noTimetables = ref(false)
 const minutes = ref(10) // timeout 預設 10 分鐘
 const seed = ref(0) // [本地修補] 隨機種子:0 = 預設;填唔同數字會行唔同搜尋路徑,排出唔同課表
@@ -43,7 +43,7 @@ const allowPartial = ref(false)
 const relax = ref<string[]>([])
 
 // 排課規則(v1.6.1):同班同科目每日節數上限。手動拖課、自動排課、檢查課表都用這個值,
-// 每個學期各存一份;以前只有 API 改得到,畫面上一直是預設的 2 節。
+// 每個學段各存一份;以前只有 API 改得到,畫面上一直是預設的 2 節。
 const config = ref<ConstraintConfig | null>(null)
 const dailyCap = ref<number | null>(2)
 const savingRules = ref(false)
@@ -55,7 +55,7 @@ async function loadRules() {
   if (!id) return
   config.value = null
   const loaded = await getConstraintConfig(id)
-  if (sid.value !== id) return  // 已切到別的學期,這份不要蓋上去
+  if (sid.value !== id) return  // 已切到別的學段,這份不要蓋上去
   config.value = loaded
   dailyCap.value = loaded.daily_subject_cap
 }
@@ -165,7 +165,7 @@ onUnmounted(stopPolling)
 async function reload() {
   if (!sid.value) return
   const all = await listTimetables(sid.value)
-  // 新學期還沒有任何課表:「開始排課」照樣按得下去,按了才建「草稿A」當起點(v1.4.8 起是
+  // 新學段還沒有任何課表:「開始排課」照樣按得下去,按了才建「草稿A」當起點(v1.4.8 起是
   // 打開這頁就建,v1.8.4 改成按了才建,只是切過來看看不會多一份草稿)
   noTimetables.value = all.length === 0
   drafts.value = all.filter((t) => t.status === 'draft')
@@ -267,11 +267,11 @@ function openResult() {
       <h2 style="margin: 0">自動排課</h2>
       <n-select
         :value="sid" :options="semesterOptions" style="width: 220px"
-        placeholder="選擇學期" @update:value="onSemesterChange"
+        placeholder="選擇學段" @update:value="onSemesterChange"
       />
     </n-space>
 
-    <n-empty v-if="!sid" description="請先建立學期" />
+    <n-empty v-if="!sid" description="請先建立學段" />
 
     <template v-else>
       <!-- 排課前置檢查 -->
@@ -317,7 +317,7 @@ function openResult() {
           </n-space>
           <n-text depth="3">
             同一班的同一個科目,一天最多排幾節「單節」課(預設 2 節)。設成連堂的課是一次上完的整塊,不計入。
-            手動拖課、自動排課、檢查課表都照這個數字;每個學期各自設定,複製學期時會一起帶過去。
+            手動拖課、自動排課、檢查課表都照這個數字;每個學段各自設定,複製學段時會一起帶過去。
           </n-text>
           <n-text v-if="rulesDirty" depth="3" data-testid="as-rules-dirty">
             尚未儲存,按「儲存」後才會生效。調低上限後,已排好的課表若超過,會在「檢查課表」列出,不會自動移動。
@@ -355,7 +355,7 @@ function openResult() {
             </n-button>
           </n-space>
           <n-text v-if="noTimetables" depth="3" data-testid="as-new-draft">
-            這個學期還沒有課表,按「開始排課」會先建立「草稿A」當起點。
+            這個學段還沒有課表,按「開始排課」會先建立「草稿A」當起點。
           </n-text>
           <n-alert v-else-if="!drafts.length" type="warning" :bordered="false" data-testid="as-no-draft">
             目前沒有草稿可以當排課起點(課表都已發布或封存)。請到「版本與發布」把課表「複製」成新草稿。

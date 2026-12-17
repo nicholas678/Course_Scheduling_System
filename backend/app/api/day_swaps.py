@@ -61,7 +61,7 @@ def _apply(db: Session, s: DaySwap, body: DaySwapIn, semester: Semester) -> None
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "請選兩個不同的日期")
     if ((semester.start_date and a < semester.start_date)
             or (semester.end_date and b > semester.end_date)):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "對調的日期要在學期期間內")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "對調的日期要在學段期間內")
     classes: list[ClassUnit] = []
     if not body.whole_school:
         ids = set(body.class_ids)
@@ -70,7 +70,7 @@ def _apply(db: Session, s: DaySwap, body: DaySwapIn, semester: Semester) -> None
         classes = list(db.scalars(
             select(ClassUnit).where(ClassUnit.id.in_(ids), ClassUnit.semester_id == semester.id)))
         if len(classes) != len(ids):
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "班級清單含無效或跨學期的班級")
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "班級清單含無效或跨學段的班級")
     scope = classes or _classes(db, semester.id)
     for d in (a, b):
         if not _school_day(db, scope, d):
@@ -120,7 +120,7 @@ def _saved(db: Session, s: DaySwap, user: User, action: str) -> DaySwapSaved:
 def _semester(db: Session, semester_id: int) -> Semester:
     semester = db.get(Semester, semester_id)
     if semester is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     return semester
 
 

@@ -1,7 +1,7 @@
 """單週/雙週的判定(v1.3.0)。
 
-規則(使用者定案):**學期開始那一週是第 1 週 = 單週**,之後每週固定輪流,放假、段考
-都不調整。週以週一為起點,所以學期若從週三開始,那一週仍是第 1 週。
+規則(使用者定案):**學段開始那一週是第 1 週 = 單週**,之後每週固定輪流,放假、段考
+都不調整。週以週一為起點,所以學段若從週三開始,那一週仍是第 1 週。
 
 配課的 `week_parity`:None = 每週都上;"odd" = 只上單週;"even" = 只上雙週。
 
@@ -18,7 +18,7 @@ PARITY_SHORT = {ODD: "單", EVEN: "雙"}
 
 
 def week_parity(semester_start: date | None, day: date) -> str | None:
-    """day 是單週還是雙週;學期沒有開始日期時無從判斷,回 None(視為每週都適用)。"""
+    """day 是單週還是雙週;學段沒有開始日期時無從判斷,回 None(視為每週都適用)。"""
     if semester_start is None:
         return None
     first_monday = semester_start - timedelta(days=semester_start.weekday())
@@ -27,7 +27,7 @@ def week_parity(semester_start: date | None, day: date) -> str | None:
 
 
 def week_number(semester_start: date | None, day: date) -> int | None:
-    """第幾週(從 1 起算);學期開始前回 0 或負數。"""
+    """第幾週(從 1 起算);學段開始前回 0 或負數。"""
     if semester_start is None:
         return None
     first_monday = semester_start - timedelta(days=semester_start.weekday())

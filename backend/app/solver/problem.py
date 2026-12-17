@@ -99,7 +99,7 @@ class ClassSpec:
     id: int
     name: str
     grade: int
-    period_table_id: int  # 已解析(指定表 → 學期預設表),solver 不需再回退
+    period_table_id: int  # 已解析(指定表 → 學段預設表),solver 不需再回退
     student_count: int | None
     homeroom_teacher_id: int | None = None  # 軟約束 S7:班主任的課優先排在自己班第一節
 
@@ -189,7 +189,7 @@ class Problem:
     units: Mapping[int, UnitSpec]
     assignments: tuple[AssignmentSpec, ...]
     fixed_entries: tuple[FixedEntry, ...] = ()
-    is_tutoring: bool = False  # 寒暑假輔導(v1.4.22):不檢查超出應授鐘點
+    is_tutoring: bool = False  # 暑期輔導(v1.4.22):不檢查超出應授鐘點
 
     # ── 導覽 ────────────────────────
     def classes_of(self, a: AssignmentSpec) -> tuple[ClassSpec, ...]:

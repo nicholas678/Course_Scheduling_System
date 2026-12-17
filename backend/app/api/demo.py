@@ -3,8 +3,8 @@
 存在的理由:剛裝好的系統是空的,要看到自動排課做了什麼,得先手 key 十八個班級、
 四十幾位教師、四百多筆配課。這道門檻會擋掉絕大多數想評估這套系統的人。
 
-安全性:只在「完全沒有任何學期」時才允許執行。用學期是否為空來判斷不夠——
-使用者可能已經開了新學期正準備建資料,一鍵灌進 18 個班會讓他不知所措。
+安全性:只在「完全沒有任何學段」時才允許執行。用學段是否為空來判斷不夠——
+使用者可能已經開了新學段正準備建資料,一鍵灌進 18 個班會讓他不知所措。
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -48,7 +48,7 @@ def demo_status(db: Session = Depends(get_db), _: User = Depends(admin_only)):
     if demo_data.any_semester_exists(db):
         return DemoDataStatus(
             available=False,
-            reason="系統已有學期資料。示範資料只能建在全新的系統上,以免覆蓋你的正式資料。",
+            reason="系統已有學段資料。示範資料只能建在全新的系統上,以免覆蓋你的正式資料。",
             school_name=spec_name,
         )
     return DemoDataStatus(available=True, school_name=spec_name)
@@ -59,8 +59,8 @@ def create_demo_data(db: Session = Depends(get_db), user: User = Depends(admin_o
     if demo_data.any_semester_exists(db):
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            "系統已有學期資料,無法載入示範資料。"
-            "示範資料是給全新系統試用的;若要重來,請先刪除既有學期。",
+            "系統已有學段資料,無法載入示範資料。"
+            "示範資料是給全新系統試用的;若要重來,請先刪除既有學段。",
         )
     summary = demo_data.generate(db)
     db.add(AuditLog(

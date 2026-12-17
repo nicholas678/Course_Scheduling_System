@@ -1,9 +1,9 @@
-"""開新學期:從既有學期複製資料。
+"""開新學段:從既有學段複製資料。
 
-依 FK 依賴逐層複製並建立 舊id→新id 對照,確保新學期資料完全獨立(見 D3 學期快照)。
+依 FK 依賴逐層複製並建立 舊id→新id 對照,確保新學段資料完全獨立(見 D3 學段快照)。
 可勾選複製項目;班級可選年級進位(超過該學制最高年級者視為畢業,不複製)。
-同學年第 1 學期 → 第 2 學期(年級不進位)可以連配課與課表一起帶過去(v1.9.4):
-上下學期的課表大多相同,組長只要改有變動的配課再微調。
+同學年第 1 學段 → 第 2 學段(年級不進位)可以連配課與課表一起帶過去(v1.9.4):
+上下學段的課表大多相同,組長只要改有變動的配課再微調。
 """
 
 from dataclasses import dataclass
@@ -50,8 +50,8 @@ class CopyOptions:
     rooms: bool = True
     classes: bool = True
     grade_promotion: bool = True
-    # 軟約束權重(constraint_configs)。不帶的話新學期會悄悄回到預設值,
-    # 上學期調好的偏好設定就白調了(M6-4)。
+    # 軟約束權重(constraint_configs)。不帶的話新學段會悄悄回到預設值,
+    # 上學段調好的偏好設定就白調了(M6-4)。
     constraint_config: bool = True
     # 配課(含跑班群組、單雙週組、連堂)與已發布課表(複製成草稿),v1.9.4。
     # 只在年級不進位、且班級/科目/教師都有複製時才有意義,由 API 層先檢查。
@@ -69,9 +69,9 @@ def copy_semester(
     start_date: date | None = None,
     end_date: date | None = None,
 ) -> Semester:
-    """複製 source 到新學期。呼叫端負責檢查目標學年學期未重複、並 commit。
+    """複製 source 到新學段。呼叫端負責檢查目標學年學段未重複、並 commit。
 
-    起訖日必須明確給:它不能沿用來源學期(那是上學期的日期),但少了它,請假展開、
+    起訖日必須明確給:它不能沿用來源學段(那是上學段的日期),但少了它,請假展開、
     今日看板、代課的「已上過」判定全部失準——而且畫面上看不出哪裡不對(M6-4)。
     """
     new = Semester(
@@ -125,7 +125,7 @@ def copy_semester(
                 base_periods=t.base_periods, admin_title=t.admin_title,
                 admin_reduction=t.admin_reduction, is_external=t.is_external,
                 is_active=t.is_active,
-                # 帳號綁定與聯絡資訊跨學期延續(user_id 唯一性以 semester 為範圍,不衝突)
+                # 帳號綁定與聯絡資訊跨學段延續(user_id 唯一性以 semester 為範圍,不衝突)
                 email=t.email, phone=t.phone, line_id=t.line_id, user_id=t.user_id,
             )
             # 任教科目(僅在科目也複製時對應)
@@ -191,7 +191,7 @@ def _copy_assignments(
     """複製排課單位(單班、跑班群組、單雙週組)與其配課、授課教師、連堂規則。
 
     回傳 舊配課id → 新配課id,供複製課表格位用。班級或科目對不上的(理論上不會發生,
-    呼叫端已要求年級不進位且班級、科目都複製)整筆略過,不讓半套資料進新學期。
+    呼叫端已要求年級不進位且班級、科目都複製)整筆略過,不讓半套資料進新學段。
     """
     assignment_map: dict[int, int] = {}
     units = db.scalars(
@@ -244,10 +244,10 @@ def _copy_published_timetable(
     assignment_map: dict[int, int],
     room_map: dict[int, int],
 ) -> None:
-    """把來源學期已發布的課表複製成新學期的一份草稿(沒有已發布的就不複製)。
+    """把來源學段已發布的課表複製成新學段的一份草稿(沒有已發布的就不複製)。
 
-    複製成草稿而不是直接發布:下學期多少有配課變動,組長改完、檢查過再自己發布。
-    鎖定狀態一起帶過去(組長鎖的多半是固定時段,下學期一樣)。
+    複製成草稿而不是直接發布:下學段多少有配課變動,組長改完、檢查過再自己發布。
+    鎖定狀態一起帶過去(組長鎖的多半是固定時段,下學段一樣)。
     """
     published = db.scalar(
         select(Timetable).where(
@@ -258,7 +258,7 @@ def _copy_published_timetable(
     if published is None:
         return
     tt = Timetable(
-        semester_id=new.id, name=f"第{source.term}學期課表",
+        semester_id=new.id, name=f"第{source.term}學段課表",
         status=TimetableStatus.draft.value,
     )
     db.add(tt)

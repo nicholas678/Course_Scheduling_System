@@ -56,7 +56,7 @@ def _is_registrar(user: User) -> bool:
 def _get_semester(db: Session, semester_id: int) -> Semester:
     sem = db.get(Semester, semester_id)
     if sem is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     return sem
 
 
@@ -127,7 +127,7 @@ def _resolve_target_teacher(db: Session, semester_id: int, body_teacher_id: int 
     if teacher is None:
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
-            "您的帳號尚未綁定本學期的教師主檔,無法登記請假;請洽教學組長",
+            "您的帳號尚未綁定本學段的教師主檔,無法登記請假;請洽教學組長",
         )
     return teacher
 
@@ -200,7 +200,7 @@ def list_leaves(
     elif teacher_id is not None:
         stmt = stmt.where(LeaveRequest.teacher_id == teacher_id)
 
-    # 保護性上限(M6-5):整學期的假單會越積越多,不設限就會一次全部拉進記憶體。
+    # 保護性上限(M6-5):整學段的假單會越積越多,不設限就會一次全部拉進記憶體。
     # 取最新的 MAX_LEAVE_ROWS 筆;完整分頁 UI 留 v1.2。
     rows = db.scalars(
         stmt.order_by(LeaveRequest.start_date.desc(), LeaveRequest.id.desc())

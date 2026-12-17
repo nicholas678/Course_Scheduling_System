@@ -1,6 +1,6 @@
 """課表版本服務:完整性檢查、複製草稿、發布(architecture.md D4)。
 
-發布 = draft → published;同學期原有的 published 自動轉 archived(僅一份 published)。
+發布 = draft → published;同學段原有的 published 自動轉 archived(僅一份 published)。
 發布為快照:已發布/已封存的課表不可再編輯格位(見 api/timetables._require_draft)。
 """
 
@@ -78,7 +78,7 @@ def completeness(db: Session, timetable: Timetable) -> dict:
 def stale_future_affected_count(db: Session, semester_id: int) -> int:
     """今日之後仍待處理/已指派的受影響節次數。
 
-    這些節次的快照是依**先前**已發布課表展開的;學期中重新發布課表後,它們可能指向
+    這些節次的快照是依**先前**已發布課表展開的;學段中重新發布課表後,它們可能指向
     已移走的格位(代課老師被派去上一節新課表裡不存在的課)。回傳數量供發布後提醒組長
     重新檢視。完整解(重跑 expand + diff + 通知)見 tasks.md M5-0 條件 D。
     """
@@ -117,7 +117,7 @@ def duplicate(db: Session, source: Timetable, name: str) -> Timetable:
 
 
 def publish(db: Session, timetable: Timetable, user: User, forced: bool) -> Timetable:
-    """draft → published;同學期原 published 轉 archived。呼叫端負責 commit。"""
+    """draft → published;同學段原 published 轉 archived。呼叫端負責 commit。"""
     previous = db.scalars(
         select(Timetable).where(
             Timetable.semester_id == timetable.semester_id,

@@ -24,7 +24,7 @@ const templates = ref<Template[]>([])
 const templateKey = ref<string | null>(null)
 const year = ref(115)
 const term = ref(1)
-// 學期起訖日期:請假展開、今日看板與調代課都以它為準,建立時就要填(使用者回報 #15)
+// 學段起訖日期:請假展開、今日看板與調代課都以它為準,建立時就要填(使用者回報 #15)
 const startDate = ref<string | null>(null)
 const endDate = ref<string | null>(null)
 const semesterId = ref<number | null>(null)
@@ -33,8 +33,8 @@ const summary = ref<SemesterSummary | null>(null)
 const busy = ref(false)
 
 const termOptions = [
-  { label: '第 1 學期', value: 1 },
-  { label: '第 2 學期', value: 2 },
+  { label: '第 1 學段', value: 1 },
+  { label: '第 2 學段', value: 2 },
 ]
 
 onMounted(async () => {
@@ -65,14 +65,14 @@ async function persistStep() {
 }
 
 async function goNext() {
-  // 第 2 步(學年學期)→ 建立學期
+  // 第 2 步(學年學段)→ 建立學段
   if (step.value === 1 && !semesterId.value) {
     if (!templateKey.value) {
       message.warning('請先於上一步選擇學制範本')
       return
     }
     if (!startDate.value || !endDate.value) {
-      message.warning('請填學期起訖日期(請假與調代課需要)')
+      message.warning('請填學段起訖日期(請假與調代課需要)')
       return
     }
     busy.value = true
@@ -85,7 +85,7 @@ async function goNext() {
       await wizard.patch({ semester_id: sem.id })
       await loadSemester(sem.id)
     } catch (e) {
-      message.error((e as ApiError).detail || '建立學期失敗')
+      message.error((e as ApiError).detail || '建立學段失敗')
       busy.value = false
       return
     }
@@ -152,7 +152,7 @@ function openPeriodEditor() {
 
       <n-steps :current="step + 1" size="small">
         <n-step title="學制範本" />
-        <n-step title="學年學期" />
+        <n-step title="學年學段" />
         <n-step title="節次表" />
         <n-step title="匯入資料" />
         <n-step title="完成" />
@@ -173,7 +173,7 @@ function openPeriodEditor() {
               </n-text>
               <n-text depth="3" style="font-size: 12px">
                 之後要正式使用時,重新安裝一套乾淨的系統即可;
-                示範資料只能在「尚未建立任何學期」的系統上載入。
+                示範資料只能在「尚未建立任何學段」的系統上載入。
               </n-text>
               <div>
                 <n-button
@@ -205,10 +205,10 @@ function openPeriodEditor() {
           </n-grid>
         </template>
 
-        <!-- Step 1:學年學期 -->
+        <!-- Step 1:學年學段 -->
         <template v-else-if="step === 1">
           <n-space vertical>
-            <n-text>設定本學期的學年度與學期別。</n-text>
+            <n-text>設定本學段的學年度與學段別。</n-text>
             <n-space align="center">
               <n-text>學年度（= {{ (year ?? 115) + 1911 }}-{{ (year ?? 115) + 1912 }} 學年度）</n-text>
               <n-input-number v-model:value="year" data-testid="wizard-year" :min="100" :max="200" :disabled="!!semesterId" style="width: 120px" />
@@ -229,7 +229,7 @@ function openPeriodEditor() {
               />
             </n-space>
             <n-text depth="3" style="font-size: 13px">
-              依貴校校曆填寫。請假只能登記在這個範圍內,之後可在「學期與節次表」修改。
+              依貴校校曆填寫。請假只能登記在這個範圍內,之後可在「學段與節次表」修改。
             </n-text>
             <n-text v-if="semesterId" type="success">已建立:{{ semester?.label }}</n-text>
           </n-space>

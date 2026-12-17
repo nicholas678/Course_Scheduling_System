@@ -123,7 +123,7 @@ def _teacher_cells(b: tw.Builder, day: Day, teacher_id: int) -> list[WeekCell]:
 def build(db: Session, semester_id: int, view: str, target_id: int, on: date) -> TimetableWeek:
     timetable = published_timetable(db, semester_id)
     if timetable is None:
-        raise TimetableWeekError("此學期尚無已發布的課表")
+        raise TimetableWeekError("此學段尚無已發布的課表")
     semester = db.get(Semester, semester_id)
     monday = on - timedelta(days=on.isoweekday() - 1)
     result = TimetableWeek(monday=monday, dates=[monday + timedelta(days=i) for i in range(7)])

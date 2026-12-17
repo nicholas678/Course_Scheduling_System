@@ -58,7 +58,7 @@ editor = require_roles(Role.scheduler)
 
 def _require_semester(db: Session, semester_id: int) -> None:
     if db.get(Semester, semester_id) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
 
 
 def _resolve_subjects(db: Session, semester_id: int, ids: list[int]) -> list[Subject]:
@@ -68,7 +68,7 @@ def _resolve_subjects(db: Session, semester_id: int, ids: list[int]) -> list[Sub
         select(Subject).where(Subject.id.in_(ids), Subject.semester_id == semester_id)
     ).all()
     if len(subjects) != len(set(ids)):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "科目清單含無效或跨學期的科目")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "科目清單含無效或跨學段的科目")
     return list(subjects)
 
 
@@ -154,7 +154,7 @@ def delete_subject(
 def _validate_teacher_user(
     db: Session, semester_id: int, user_id: int | None, exclude_teacher_id: int | None = None
 ) -> None:
-    """驗證欲綁定的帳號:須存在,且同學期未被其他教師綁定(否則 409)。"""
+    """驗證欲綁定的帳號:須存在,且同學段未被其他教師綁定(否則 409)。"""
     if user_id is None:
         return
     if db.get(User, user_id) is None:
@@ -165,7 +165,7 @@ def _validate_teacher_user(
     if exclude_teacher_id is not None:
         stmt = stmt.where(Teacher.id != exclude_teacher_id)
     if db.scalar(stmt) is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "此帳號在本學期已綁定其他教師")
+        raise HTTPException(status.HTTP_409_CONFLICT, "此帳號在本學段已綁定其他教師")
 
 
 # ── 教師 ──────────────────────────────
@@ -176,7 +176,7 @@ def list_bindable_accounts(
     db: Session = Depends(get_db),
     _: object = Depends(viewer),
 ):
-    """teacher 角色且在本學期尚未綁定的帳號;編輯時另納入該教師目前綁定的帳號。"""
+    """teacher 角色且在本學段尚未綁定的帳號;編輯時另納入該教師目前綁定的帳號。"""
     bound = set(
         db.scalars(
             select(Teacher.user_id).where(
@@ -603,9 +603,9 @@ def list_class_units(
 def _require_unique_class_name(
     db: Session, semester_id: int, name: str, *, exclude_id: int | None = None
 ) -> None:
-    """同學期不得有兩個同名班級(M6-5)。
+    """同學段不得有兩個同名班級(M6-5)。
 
-    衝突訊息、課表、匯出全都以班名指稱班級——同學期出現兩個「301」時,組長在畫面上
+    衝突訊息、課表、匯出全都以班名指稱班級——同學段出現兩個「301」時,組長在畫面上
     根本分不出是哪一班。DB 有 uq 約束兜底,這裡先擋下來給人話。
     """
     stmt = select(ClassUnit).where(
@@ -614,7 +614,7 @@ def _require_unique_class_name(
     if exclude_id is not None:
         stmt = stmt.where(ClassUnit.id != exclude_id)
     if db.scalar(stmt):
-        raise HTTPException(status.HTTP_409_CONFLICT, f"本學期已有班級「{name}」")
+        raise HTTPException(status.HTTP_409_CONFLICT, f"本學段已有班級「{name}」")
 
 
 def _validate_homeroom(db: Session, semester_id: int, teacher_id: int | None) -> None:
@@ -622,7 +622,7 @@ def _validate_homeroom(db: Session, semester_id: int, teacher_id: int | None) ->
         return
     teacher = db.get(Teacher, teacher_id)
     if teacher is None or teacher.semester_id != semester_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "班主任無效或不屬於本學期")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "班主任無效或不屬於本學段")
 
 
 def _validate_period_table(db: Session, semester_id: int, table_id: int | None) -> None:
@@ -630,7 +630,7 @@ def _validate_period_table(db: Session, semester_id: int, table_id: int | None) 
         return
     table = db.get(PeriodTable, table_id)
     if table is None or table.semester_id != semester_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "節次表無效或不屬於本學期")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "節次表無效或不屬於本學段")
 
 
 @router.post("/class-units", response_model=ClassUnitOut, status_code=status.HTTP_201_CREATED)
@@ -688,14 +688,14 @@ def class_period_table(
 ) -> PeriodTable:
     """該班級所屬的完整節次表(含午休/早自習等非上課格位),供排課工作台渲染。
 
-    一律經 resolve_period_table,前端不需自行處理「指定表 vs 學期預設表」。
+    一律經 resolve_period_table,前端不需自行處理「指定表 vs 學段預設表」。
     """
     cu = db.get(ClassUnit, class_id)
     if cu is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到班級")
     table = pt_service.resolve_period_table(db, cu)
     if table is None:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "此學期尚無任何節次表")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "此學段尚無任何節次表")
     return table
 
 
@@ -703,13 +703,13 @@ def class_period_table(
 def class_available_slots(
     class_id: int, db: Session = Depends(get_db), _: object = Depends(viewer)
 ) -> list[AvailableSlot]:
-    """回傳該班級的可排課時段(依所屬節次表,空則用學期預設表)。M2 排課引擎使用。"""
+    """回傳該班級的可排課時段(依所屬節次表,空則用學段預設表)。M2 排課引擎使用。"""
     cu = db.get(ClassUnit, class_id)
     if cu is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到班級")
     table = pt_service.resolve_period_table(db, cu)
     if table is None:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "此學期尚無任何節次表")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "此學段尚無任何節次表")
     rows = pt_service.regular_slots(db, table.id)
     return [
         AvailableSlot(

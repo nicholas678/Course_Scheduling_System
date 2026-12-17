@@ -179,7 +179,7 @@ async function remove(s: DaySwap) {
         <h2 style="margin: 0">上課日對調</h2>
         <n-select
           :value="sid" :options="semesterOptions" style="width: 220px"
-          placeholder="選擇學期" @update:value="onSemesterChange"
+          placeholder="選擇學段" @update:value="onSemesterChange"
         />
         <n-button v-if="sid" type="primary" data-testid="dswap-new" @click="openCreate">新增對調</n-button>
       </n-space>
@@ -191,7 +191,7 @@ async function remove(s: DaySwap) {
         只要一邊換(例如週五的課移到週三上、週五放假),設好對調後再把週五設成「停課日」。
       </n-alert>
 
-      <n-empty v-if="!sid" description="請先建立學期" />
+      <n-empty v-if="!sid" description="請先建立學段" />
       <table v-else class="data-table" data-testid="dswap-table">
         <thead>
           <tr><th>對調</th><th>對象</th><th>說明</th><th>操作</th></tr>
@@ -262,7 +262,7 @@ async function remove(s: DaySwap) {
               </n-space>
             </n-checkbox-group>
           </div>
-          <n-text v-if="!groups.length" depth="3">這個學期還沒有班級</n-text>
+          <n-text v-if="!groups.length" depth="3">這個學段還沒有班級</n-text>
         </div>
 
         <n-text strong>說明</n-text>

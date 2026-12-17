@@ -1,4 +1,4 @@
-"""學期與節次表相關 schema。"""
+"""學段與節次表相關 schema。"""
 
 from datetime import date, time
 
@@ -56,7 +56,7 @@ class PeriodTableCreate(BaseModel):
     is_default: bool = False
     # 若指定,依此學制範本帶入節次;否則建立空表
     template_key: str | None = None
-    # 若指定,複製同學期這套節次表的每一格(名稱、時間、類型),優先於 template_key(v1.9.3)
+    # 若指定,複製同學段這套節次表的每一格(名稱、時間、類型),優先於 template_key(v1.9.3)
     copy_from_id: int | None = None
 
 
@@ -65,10 +65,10 @@ class PeriodTableUpdate(BaseModel):
     is_default: bool | None = None
 
 
-# ── 學期 ──────────────────────────────
+# ── 學段 ──────────────────────────────
 class SemesterCreate(BaseModel):
     academic_year: int = Field(ge=100, le=200)  # 民國學年度
-    term: int = Field(ge=1, le=4)  # 1、2 學期;3 寒假輔導、4 暑期輔導(v1.4.22)
+    term: int = Field(ge=1, le=4)  # 1、2 學段;3 第 3 學段、4 暑期輔導(v1.4.22)
     start_date: date | None = None
     end_date: date | None = None
     # 若指定,依此學制範本帶入預設節次表
@@ -83,8 +83,8 @@ class SemesterUpdate(BaseModel):
 
 class SemesterCopyRequest(BaseModel):
     academic_year: int = Field(ge=100, le=200)
-    term: int = Field(ge=1, le=4)  # 1、2 學期;3 寒假輔導、4 暑期輔導(v1.4.22)
-    # 新學期的起訖日:不能沿用來源學期(那是上學期的日期)。少了它,請假展開、今日看板、
+    term: int = Field(ge=1, le=4)  # 1、2 學段;3 第 3 學段、4 暑期輔導(v1.4.22)
+    # 新學段的起訖日:不能沿用來源學段(那是上學段的日期)。少了它,請假展開、今日看板、
     # 代課的「已上過」判定全部失準,而且畫面上看不出哪裡不對(M6-4)。
     start_date: date | None = None
     end_date: date | None = None
@@ -94,15 +94,15 @@ class SemesterCopyRequest(BaseModel):
     rooms: bool = True
     classes: bool = True
     grade_promotion: bool = True
-    constraint_config: bool = True  # 軟約束權重(不帶則新學期悄悄回到預設值)
-    # v1.9.4:同學年第 1 學期 → 第 2 學期連配課、課表一起帶(年級不進位才能用)
+    constraint_config: bool = True  # 軟約束權重(不帶則新學段悄悄回到預設值)
+    # v1.9.4:同學年第 1 學段 → 第 2 學段連配課、課表一起帶(年級不進位才能用)
     assignments: bool = False
     timetable: bool = False  # 已發布的課表複製成草稿;要同時複製配課
 
     @model_validator(mode="after")
     def _dates_in_order(self) -> "SemesterCopyRequest":
         if self.start_date and self.end_date and self.end_date < self.start_date:
-            raise ValueError("學期結束日不可早於開始日")
+            raise ValueError("學段結束日不可早於開始日")
         return self
 
 
@@ -115,7 +115,7 @@ class SemesterListItem(BaseModel):
     status: SemesterStatus
     start_date: date | None = None
     end_date: date | None = None
-    is_tutoring: bool = False  # 寒暑假輔導:不管基本鐘點與超鐘點
+    is_tutoring: bool = False  # 暑期輔導:不管基本鐘點與超鐘點
 
 
 class SemesterOut(SemesterListItem):

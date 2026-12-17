@@ -21,7 +21,7 @@ const canManage = computed(() =>
   auth.hasRole('admin') || auth.hasRole('scheduler') || auth.hasRole('director'))
 
 async function resolveSemester() {
-  // 教師看已發布課表的學期;管理者看全部學期。取最近一個。
+  // 教師看已發布課表的學段;管理者看全部學段。取最近一個。
   const list = canManage.value ? await listSemesters() : await publishedSemesters()
   sid.value = list.length ? defaultSemester(list).id : null
 }

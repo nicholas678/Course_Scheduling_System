@@ -40,7 +40,7 @@ class UserOut(BaseModel):
     roles: list[str]
     is_active: bool
     must_change_password: bool
-    teacher_names: list[str] = []  # 綁定的教師資料(不同學期可能各一筆,姓名相同只列一次)
+    teacher_names: list[str] = []  # 綁定的教師資料(不同學段可能各一筆,姓名相同只列一次)
     # 密碼留空時系統產生的初始密碼:只在新增/重設的這次回應出現一次(v1.6.0)
     initial_password: str | None = None
 

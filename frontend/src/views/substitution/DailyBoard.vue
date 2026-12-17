@@ -147,7 +147,7 @@ function statusType(e: LogEntry): string {
       <h2 style="margin: 0">今日調代課看板</h2>
       <n-select
         :value="sid" :options="semesterOptions" style="width: 200px"
-        placeholder="選擇學期" @update:value="onSemesterChange"
+        placeholder="選擇學段" @update:value="onSemesterChange"
       />
       <n-date-picker
         v-model:value="dateTs" type="date" style="width: 160px"

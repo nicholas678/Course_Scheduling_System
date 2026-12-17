@@ -2,7 +2,7 @@
 
 組長(教學組長):選一份草稿、設定開放期間(到幾點幾分截止)、看小學班主任名單與帳號狀態、
 看班主任換了哪些課、退回。教務主任可以看,不能改。
-班主任:這學期小學班的班主任,在開放期間把自己班裡、只有自己上的兩節課互換。
+班主任:這學段小學班的班主任,在開放期間把自己班裡、只有自己上的兩節課互換。
 """
 
 from datetime import UTC, datetime
@@ -71,7 +71,7 @@ def _when(dt: datetime) -> str:
 def _semester(db: Session, semester_id: int) -> Semester:
     s = db.get(Semester, semester_id)
     if s is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     return s
 
 
@@ -153,11 +153,11 @@ def get_window(semester_id: int = Query(...), db: Session = Depends(get_db),
 @router.put("/homeroom-window", response_model=HomeroomAdminOut)
 def set_window(body: WindowIn, semester_id: int = Query(...), db: Session = Depends(get_db),
                user: User = Depends(editor)) -> HomeroomAdminOut:
-    """開放(或修改開放期間、改開放另一份草稿)。同一學期一次只開放一份草稿。"""
+    """開放(或修改開放期間、改開放另一份草稿)。同一學段一次只開放一份草稿。"""
     _semester(db, semester_id)
     tt = db.get(Timetable, body.timetable_id)
     if tt is None or tt.semester_id != semester_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "請選這學期的一份草稿")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "請選這學段的一份草稿")
     if tt.status != TimetableStatus.draft.value:
         raise HTTPException(status.HTTP_400_BAD_REQUEST,
                             "已發布的課表不能開放給班主任調整,請選一份草稿")
@@ -268,8 +268,8 @@ def my_homeroom(semester_id: int | None = None, db: Session = Depends(get_db),
                 user: User = Depends(get_active_user)) -> MyHomeroomOut:
     """我是哪幾班的小學班主任、組長有沒有開放;不是小學班主任就回空清單(選單不顯示)。
 
-    沒指定學期時,找組長開放中(或即將開放、已截止但還沒發布)的那個學期:開放的常是
-    還沒開始的下學期,不能用「今天所在的學期」。
+    沒指定學段時,找組長開放中(或即將開放、已截止但還沒發布)的那個學段:開放的常是
+    還沒開始的下學段,不能用「今天所在的學段」。
     """
     if semester_id is None:
         windows = db.scalars(select(HomeroomWindow).order_by(HomeroomWindow.id.desc())).all()
@@ -326,7 +326,7 @@ def my_class_timetable(class_id: int, semester_id: int = Query(...),
     assert teacher is not None  # _my_class 已確認
     table = pt_service.resolve_period_table(db, c)
     if table is None:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "此學期尚無任何節次表")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "此學段尚無任何節次表")
     editable = service.window_state(w) == "open"
     entries: list[HomeroomEntryOut] = []
     for e in service.class_entries(db, w.timetable_id, c.id):

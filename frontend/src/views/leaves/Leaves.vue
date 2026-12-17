@@ -198,11 +198,11 @@ function rangeText(l: LeaveRequest): string {
       <h2 style="margin: 0">請假登記</h2>
       <n-select
         :value="sid" :options="semesterOptions" style="width: 220px"
-        placeholder="選擇學期" @update:value="onSemesterChange"
+        placeholder="選擇學段" @update:value="onSemesterChange"
       />
     </n-space>
 
-    <n-empty v-if="!sid" description="尚無可登記請假的學期" />
+    <n-empty v-if="!sid" description="尚無可登記請假的學段" />
 
     <template v-else>
       <n-card :title="canManage ? '登記請假(可代教師登記)' : '登記我的請假'" size="small">

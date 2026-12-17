@@ -86,7 +86,7 @@ async function loadSemester(id: number) {
   allTables.value = sem.period_tables
   defaultTable.value = sem.period_tables.find((p) => p.is_default) ?? sem.period_tables[0] ?? null
 
-  // 還沒有課表時先不建草稿(v1.8.4):只是切過來看看(例如寒暑假輔導學期)不該多一份資料,
+  // 還沒有課表時先不建草稿(v1.8.4):只是切過來看看(例如暑期輔導學段)不該多一份資料,
   // 等拖第一張卡片時才建「草稿A」(ensureDraft)
   drafts.value = await listTimetables(id)
   ttId.value = drafts.value[0]?.id ?? null
@@ -104,7 +104,7 @@ async function refreshTimetable() {
   tt.value = ttId.value ? await getTimetable(ttId.value) : null
 }
 
-/** 這個學期還沒有課表:拖第一張卡片時才建「草稿A」。同時拖多次只建一份。 */
+/** 這個學段還沒有課表:拖第一張卡片時才建「草稿A」。同時拖多次只建一份。 */
 let creatingDraft: Promise<number | null> | null = null
 function ensureDraft(): Promise<number | null> {
   if (ttId.value) return Promise.resolve(ttId.value)
@@ -113,7 +113,7 @@ function ensureDraft(): Promise<number | null> {
   creatingDraft ??= (async () => {
     try {
       const created = await createTimetable(semesterId, '草稿A')
-      if (sid.value !== semesterId) return null  // 已切到別的學期
+      if (sid.value !== semesterId) return null  // 已切到別的學段
       drafts.value = await listTimetables(semesterId)
       ttId.value = created.id
       await refreshTimetable()
@@ -471,7 +471,7 @@ function onKey(ev: KeyboardEvent) {
     <n-space align="center" :wrap="true">
       <h1 style="margin: 0">排課工作台</h1>
       <n-select
-        :value="sid" :options="semesterOptions" placeholder="選擇學期"
+        :value="sid" :options="semesterOptions" placeholder="選擇學段"
         style="width: 200px" @update:value="loadSemester"
       />
       <n-select
@@ -502,7 +502,7 @@ function onKey(ev: KeyboardEvent) {
       <n-text depth="3" style="font-size: 12px">變更即時儲存</n-text>
     </n-space>
 
-    <n-alert v-if="!sid" type="info">請先建立學期並完成配課,再回此頁排課。</n-alert>
+    <n-alert v-if="!sid" type="info">請先建立學段並完成配課,再回此頁排課。</n-alert>
 
     <template v-else>
       <n-alert v-if="homeroomBusy && homeroomWin" type="warning" data-testid="wb-homeroom">
@@ -556,7 +556,7 @@ function onKey(ev: KeyboardEvent) {
             <template #header>
               <span class="wb-board-title">{{ b.c.grade }}年{{ b.c.name }}</span>
             </template>
-            <n-empty v-if="b.periods.length === 0" description="此學期尚無節次表" />
+            <n-empty v-if="b.periods.length === 0" description="此學段尚無節次表" />
             <TimetableGrid
               v-else compact
               :periods="b.periods" :num-weekdays="b.numWeekdays" :entries="b.entries"
@@ -567,7 +567,7 @@ function onKey(ev: KeyboardEvent) {
           </n-card>
         </div>
         <n-card v-else size="small" style="flex: 1; min-width: 0">
-          <n-empty v-if="periods.length === 0" description="此學期尚無節次表" />
+          <n-empty v-if="periods.length === 0" description="此學段尚無節次表" />
           <TimetableGrid
             v-else
             :periods="gridPeriods" :num-weekdays="numWeekdays" :entries="visibleEntries"

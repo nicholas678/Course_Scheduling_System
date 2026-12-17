@@ -21,7 +21,7 @@ def semester_default_table(db: Session, semester_id: int) -> PeriodTable | None:
 
 
 def resolve_period_table(db: Session, class_unit: ClassUnit) -> PeriodTable | None:
-    """班級所屬節次表:有指定則用之,否則回退學期預設表。"""
+    """班級所屬節次表:有指定則用之,否則回退學段預設表。"""
     if class_unit.period_table_id is not None:
         pt = db.get(PeriodTable, class_unit.period_table_id)
         if pt is not None:

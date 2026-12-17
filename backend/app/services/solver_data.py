@@ -50,7 +50,7 @@ _PARAM_KEYS = ("daily_subject_cap", "teacher_daily_max", "teacher_consecutive_ma
 
 
 def load_config(db: Session, semester_id: int) -> SolverConfig:
-    """讀取該學期的約束設定;未設定的 key 回退預設值。"""
+    """讀取該學段的約束設定;未設定的 key 回退預設值。"""
     stored = {
         row.key: row.value
         for row in db.scalars(
@@ -75,7 +75,7 @@ def load_config(db: Session, semester_id: int) -> SolverConfig:
 
 
 def save_config(db: Session, semester_id: int, config: SolverConfig) -> None:
-    """整份覆寫該學期的約束設定。呼叫端負責 commit。"""
+    """整份覆寫該學段的約束設定。呼叫端負責 commit。"""
     values = {k: getattr(config, k) for k in _PARAM_KEYS}
     values.update({code: config.weight(code) for code in DEFAULT_WEIGHTS})
 
@@ -128,14 +128,14 @@ def _load_tables(db: Session, semester_id: int) -> dict[int, PeriodTableSpec]:
 def load_problem(
     db: Session, semester_id: int, timetable: Timetable | None = None
 ) -> Problem:
-    """把一個學期的排課資料讀成純 dataclass 的問題描述。
+    """把一個學段的排課資料讀成純 dataclass 的問題描述。
 
     timetable 給定時,其格位一併帶入 fixed_entries:locked 者為 H9 硬約束,
     其餘供求解器作為起點提示(M3-4)。
     """
     semester = db.get(Semester, semester_id)
     if semester is None:
-        raise ValueError(f"找不到學期 {semester_id}")
+        raise ValueError(f"找不到學段 {semester_id}")
 
     tables = _load_tables(db, semester_id)
     default_table = pt_service.semester_default_table(db, semester_id)
@@ -145,7 +145,7 @@ def load_problem(
     for c in db.scalars(
         select(ClassUnit).where(ClassUnit.semester_id == semester_id).order_by(ClassUnit.id)
     ):
-        # 在此一次解析節次表(指定表 → 學期預設表),solver 不需再回退
+        # 在此一次解析節次表(指定表 → 學段預設表),solver 不需再回退
         table_id = c.period_table_id if c.period_table_id in tables else default_table_id
         if table_id is None:
             continue

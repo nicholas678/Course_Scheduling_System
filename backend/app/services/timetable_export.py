@@ -330,7 +330,7 @@ class _Published:
         self.db = db
         semester = db.get(Semester, semester_id)
         if semester is None:
-            raise ExportError("找不到學期")
+            raise ExportError("找不到學段")
         timetable = db.scalar(
             select(Timetable).where(
                 Timetable.semester_id == semester_id,
@@ -338,7 +338,7 @@ class _Published:
             )
         )
         if timetable is None:
-            raise ExportError("此學期尚無已發布的課表")
+            raise ExportError("此學段尚無已發布的課表")
         self.semester: Semester = semester
         self.timetable: Timetable = timetable
         self.entries = [
@@ -403,7 +403,7 @@ def _view(e: ScheduleEntry) -> _EntryView:
         teacher_ids=frozenset(at.teacher_id for at in a.teachers),
         class_ids=frozenset(m.class_unit_id for m in su.members),
         room_id=e.effective_room_id,
-        # 沒指定節次表的班級是 None(=學期預設表,也就是教師課表格線用的那套)
+        # 沒指定節次表的班級是 None(=學段預設表,也就是教師課表格線用的那套)
         table_id=su.members[0].class_unit.period_table_id if su.members else None,
         week_parity=a.week_parity,
         unit_id=su.id, unit_type=su.unit_type, unit_name=su.name,
@@ -649,13 +649,14 @@ def _same_class(csv_cls: str, cls_name: str) -> bool:
 
 
 def _hk_year_label(semester) -> str:
-    """[本地修補 v2] 學期標籤轉香港寫法:民國學年度 +1911 = 西曆學年,
-    如 115 學年度 → 「2026-27 學年」(佢一個學期即成個學年,唔分第幾學期)。
-    輔導學期(寒/暑)同非民國年份就照返系統原本標籤。"""
+    """[本地修補 v3] 學段標籤轉香港寫法:民國學年度 +1911 = 西曆學年,
+    如 115 學年度第 1 學段 → 「2026-27 學年第 1 學段」。
+    一年分三個學段,表頭必須寫明第幾學段,唔可以淨係寫學年。
+    暑期輔導(term 4)同非民國年份就照返系統原本標籤。"""
     year = getattr(semester, "academic_year", None)
     term = getattr(semester, "term", None)
-    if isinstance(year, int) and year < 1000 and term in (1, 2):
-        return f"{year + 1911}-{(year + 1912) % 100:02d} 學年"
+    if isinstance(year, int) and year < 1000 and term in (1, 2, 3):
+        return f"{year + 1911}-{(year + 1912) % 100:02d} 學年第 {term} 學段"
     return semester.label
 
 

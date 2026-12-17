@@ -142,14 +142,14 @@ class SwapChecker:
         """乙的 `entry` 格位中第 `period_no` 節,在 `when` 這天能不能改由甲來補。"""
         pname = _period_label(self.av, entry, period_no)
         if self._out_of_term(when):
-            return f"{when} 不在學期期間內"
+            return f"{when} 不在學段期間內"
         if self.out_of_reach(entry, when, period_no):
             return f"{when} {pname} 已經上過,無法補課"
         reason = self.reason(partner, entry, when, period_no)
         return f"{when} {pname} {reason}" if reason else None
 
     def out_of_reach(self, entry: ScheduleEntry, when: date, period_no: int) -> bool:
-        """不在學期內、或已經上過(補登除外)——清單上連灰色都不列,列了也沒意義。"""
+        """不在學段內、或已經上過(補登除外)——清單上連灰色都不列,列了也沒意義。"""
         if self._out_of_term(when):
             return True
         slot = self.av.entry_slot(entry, period_no, when)
@@ -291,7 +291,7 @@ class SwapPartner:
     teaches_same_class: bool
     blocked_reason: str = ""  # 非空 = 乙本身在請假那節就來不了,options 必為空
     options: list[SwapOption] = field(default_factory=list)
-    # 換不了的節次與原因(v1.4.12);已上過、不在學期內的不列
+    # 換不了的節次與原因(v1.4.12);已上過、不在學段內的不列
     blocked: list[SwapOption] = field(default_factory=list)
 
 
@@ -600,7 +600,7 @@ def triangle_search(
     date_from, date_to = search_window(affected.date, weeks, start)
     result = TriangleSearch(affected_period_id=affected.id, date_from=date_from, date_to=date_to)
     if av.timetable is None:
-        result.unavailable = "此學期尚無已發布的課表"
+        result.unavailable = "此學段尚無已發布的課表"
         return result
     unit_id, why = triangle_unit(db, affected)
     if unit_id is None:

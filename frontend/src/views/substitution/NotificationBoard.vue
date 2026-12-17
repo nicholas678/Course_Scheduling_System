@@ -61,7 +61,7 @@ function ackTag(e: BoardEntry): { type: string; label: string } {
       <h2 style="margin: 0">通知確認看板</h2>
       <n-select
         :value="sid" :options="semesterOptions" style="width: 220px"
-        placeholder="選擇學期" @update:value="onSemesterChange"
+        placeholder="選擇學段" @update:value="onSemesterChange"
       />
       <n-checkbox v-model:checked="unackOnly" data-testid="board-unackonly" @update:checked="reload">
         只看未確認

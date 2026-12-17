@@ -169,14 +169,14 @@ async function onCheck(t: TimetableBrief) {
     <n-space align="center">
       <h1 style="margin: 0">版本與發布</h1>
       <n-select
-        :value="sid" :options="semesterOptions" placeholder="選擇學期"
+        :value="sid" :options="semesterOptions" placeholder="選擇學段"
         style="width: 220px" @update:value="onSemesterChange"
       />
       <n-button type="primary" size="small" data-testid="v-new" @click="onCreate">新增草稿</n-button>
     </n-space>
 
     <n-alert type="info" :show-icon="true">
-      同學期可有多份草稿並存,但至多一份「已發布」。發布新版本時,舊的已發布課表會自動轉為已封存。
+      同學段可有多份草稿並存,但至多一份「已發布」。發布新版本時,舊的已發布課表會自動轉為已封存。
       已發布/已封存的課表為快照,不可再編輯;要修改請先複製為新草稿。
     </n-alert>
 

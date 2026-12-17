@@ -50,7 +50,7 @@ def _report_out(report: stats_service.MonthlyReport) -> MonthlyReportOut:
 def _get_semester(db: Session, semester_id: int) -> Semester:
     sem = db.get(Semester, semester_id)
     if sem is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     return sem
 
 

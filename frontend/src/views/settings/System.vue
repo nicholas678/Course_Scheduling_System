@@ -423,7 +423,7 @@ async function onResetWizard() {
           以及專科教室與場地。建好後可直接到「自動排課」試跑。
         </n-text>
         <n-alert type="warning" :show-icon="false">
-          僅限「全新、尚未建立任何學期」的系統。示範資料是虛構的,
+          僅限「全新、尚未建立任何學段」的系統。示範資料是虛構的,
           <strong>請勿在正式使用的系統上載入</strong>。
         </n-alert>
         <div>

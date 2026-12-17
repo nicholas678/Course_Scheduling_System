@@ -192,12 +192,12 @@ const swapColumns = computed<DataTableColumns<HomeroomSwap>>(() => [
           </n-text>
           <n-text v-if="win.updated_by_name" depth="3">({{ win.updated_by_name }} 設定)</n-text>
         </n-space>
-        <n-text v-else depth="3">這學期還沒有開放。</n-text>
+        <n-text v-else depth="3">這學段還沒有開放。</n-text>
         <n-alert v-if="win?.state === 'published'" type="info">
           「{{ win.timetable_name }}」已經發布,班主任不能再調整。要再開放,請選一份草稿重新設定。
         </n-alert>
 
-        <n-empty v-if="!drafts.length" description="這學期還沒有草稿,請先排好課表(排課工作台或自動排課)" />
+        <n-empty v-if="!drafts.length" description="這學段還沒有草稿,請先排好課表(排課工作台或自動排課)" />
         <n-space v-else-if="canEdit" align="center">
           <n-select
             v-model:value="ttId" :options="draftOptions" style="width: 180px" placeholder="選一份草稿"
@@ -230,10 +230,10 @@ const swapColumns = computed<DataTableColumns<HomeroomSwap>>(() => [
       <n-alert v-if="notReady" type="warning" style="margin-bottom: 8px" data-testid="hw-not-ready">
         有 {{ notReady }} 班的班主任還不能使用。班主任、帳號都在
         <router-link :to="{ name: 'basedata' }">教師/班級/科目/場地</router-link>
-        設定:班級的「班主任」欄位每學期各自設定,教師的「登入帳號」可以建立、重設密碼或停用。
+        設定:班級的「班主任」欄位每學段各自設定,教師的「登入帳號」可以建立、重設密碼或停用。
         還沒改過初始密碼的,班主任第一次登入時會要求先改密碼。
       </n-alert>
-      <n-empty v-if="!admin?.roster.length" description="這學期沒有學制為小學的班級" />
+      <n-empty v-if="!admin?.roster.length" description="這學段沒有學制為小學的班級" />
       <n-data-table
         v-else :columns="rosterColumns" :data="admin.roster" :row-key="(r: RosterRow) => r.class_id"
         size="small" data-testid="hw-roster"

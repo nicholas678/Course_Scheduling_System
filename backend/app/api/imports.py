@@ -51,7 +51,7 @@ async def upload_import(
 ) -> dict:
     _check_entity(entity)
     if db.get(Semester, semester_id) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     content = await file.read()
     try:
         result = importer.run_import(

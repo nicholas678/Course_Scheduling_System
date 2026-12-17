@@ -109,7 +109,7 @@ async function save() {
   <n-spin :show="loading">
     <n-space vertical>
       <n-text v-if="noTable" depth="3">
-        此學期尚未建立節次表,請先於「學期與節次表」建立預設節次表後再設定時段規則。
+        此學段尚未建立節次表,請先於「學段與節次表」建立預設節次表後再設定時段規則。
       </n-text>
       <template v-else>
         <n-space size="small" align="center">

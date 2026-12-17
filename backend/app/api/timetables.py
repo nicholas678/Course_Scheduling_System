@@ -71,7 +71,7 @@ def _require_draft(tt: Timetable) -> Timetable:
 def _get_assignment(db: Session, semester_id: int, assignment_id: int) -> CourseAssignment:
     a = db.get(CourseAssignment, assignment_id)
     if a is None or a.semester_id != semester_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "配課無效或不屬於本課表學期")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "配課無效或不屬於本課表學段")
     return a
 
 
@@ -169,7 +169,7 @@ def create_timetable(
     _: object = Depends(editor),
 ):
     if db.get(Semester, semester_id) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     tt = Timetable(semester_id=semester_id, name=body.name)
     db.add(tt)
     db.commit()
@@ -256,7 +256,7 @@ def publish_timetable(
     db: Session = Depends(get_db),
     user: User = Depends(editor),
 ):
-    """draft → published;同學期原 published 轉 archived。
+    """draft → published;同學段原 published 轉 archived。
 
     未排完、或課表有衝堂等違規時,需 force=true 才可發布(列出來讓使用者自己決定)。
     """
@@ -303,7 +303,7 @@ def delete_timetable(
 # ── 全員唯讀課表查詢(含 teacher 角色)────
 @router.get("/published/semesters", response_model=list[PublicSemester])
 def published_semesters(db: Session = Depends(get_db), _: User = Depends(get_active_user)):
-    """有已發布課表的學期。"""
+    """有已發布課表的學段。"""
     rows = db.scalars(
         select(Semester)
         .join(Timetable, Timetable.semester_id == Semester.id)
@@ -321,7 +321,7 @@ def published_my_teacher(
     db: Session = Depends(get_db),
     user: User = Depends(get_active_user),
 ):
-    """登入者在該學期綁定的教師主檔(無綁定回 null),供教師端預設顯示本人課表。"""
+    """登入者在該學段綁定的教師主檔(無綁定回 null),供教師端預設顯示本人課表。"""
     t = current_teacher(db, user, semester_id)
     return NamedBrief(id=t.id, name=t.name) if t else None
 
@@ -332,7 +332,7 @@ def published_timetable(
     db: Session = Depends(get_db),
     _: User = Depends(get_active_user),
 ):
-    """該學期的已發布課表 + 查詢頁所需選項與節次表(教師端只需這一支)。"""
+    """該學段的已發布課表 + 查詢頁所需選項與節次表(教師端只需這一支)。"""
     tt = db.scalar(
         select(Timetable).where(
             Timetable.semester_id == semester_id,
@@ -419,7 +419,7 @@ def place_entry(
     if body.room_id is not None:
         room = db.get(Room, body.room_id)
         if room is None or room.semester_id != tt.semester_id:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "場地無效或不屬於本課表學期")
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "場地無效或不屬於本課表學段")
     placements = cc.placements_for(db, a, body.weekday, body.period_no, body.span, body.room_id)
     # H8 守恆(放入面):不得超過該配課的每週節數
     for pl in placements:

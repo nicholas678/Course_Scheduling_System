@@ -200,7 +200,7 @@ async function remove(s: Suspension) {
         <h2 style="margin: 0">停課日</h2>
         <n-select
           :value="sid" :options="semesterOptions" style="width: 220px"
-          placeholder="選擇學期" @update:value="onSemesterChange"
+          placeholder="選擇學段" @update:value="onSemesterChange"
         />
         <n-button v-if="sid" type="primary" data-testid="susp-new" @click="openCreate">新增停課</n-button>
       </n-space>
@@ -212,7 +212,7 @@ async function remove(s: Suspension) {
         停課班級的任課老師那幾節空出來了:代課會推薦他們,按「空出來的老師」可看每一節有誰、匯出 Excel(排監考、督課用)。
       </n-alert>
 
-      <n-empty v-if="!sid" description="請先建立學期" />
+      <n-empty v-if="!sid" description="請先建立學段" />
       <table v-else class="data-table" data-testid="susp-table">
         <thead>
           <tr><th>日期</th><th>對象</th><th>節次</th><th>說明</th><th>操作</th></tr>
@@ -268,7 +268,7 @@ async function remove(s: Suspension) {
               </n-space>
             </n-checkbox-group>
           </div>
-          <n-text v-if="!groups.length" depth="3">這個學期還沒有班級</n-text>
+          <n-text v-if="!groups.length" depth="3">這個學段還沒有班級</n-text>
         </div>
 
         <n-text strong>節次</n-text>

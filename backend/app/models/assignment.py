@@ -75,7 +75,7 @@ class CourseAssignment(Base):
     __tablename__ = "course_assignments"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    # semester_id 為去正規化欄位,方便以學期為範圍查詢(隨排課單位同屬一學期)
+    # semester_id 為去正規化欄位,方便以學段為範圍查詢(隨排課單位同屬一學段)
     semester_id: Mapped[int] = mapped_column(
         ForeignKey("semesters.id", ondelete="CASCADE"), index=True
     )

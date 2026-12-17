@@ -98,7 +98,7 @@ class ConstraintTag:
 
     scope 刻意取「教學組長改得動的東西」:某位教師的不可排時段、某間場地的互斥、
     全校的每日科目上限——而不是「第 8371 條線性約束」。
-    H9/H10 是全校一個開關,scope 即為學期。
+    H9/H10 是全校一個開關,scope 即為學段。
     """
 
     code: str  # H1 / H2 / H3 / H4 / H9 / H10
@@ -524,19 +524,19 @@ class _Model:
                     continue
                 rooms = _candidate_rooms(self.problem, a)
                 if a.subject_name == "體育":
-                    # [本地修補] 體育唔成學期綁死一個場,逐節喺 _h3_room 揀
+                    # [本地修補] 體育唔成學段綁死一個場,逐節喺 _h3_room 揀
                     # (村場只限某一日,綁死會逼成班體育全排嗰日)。
                     if not rooms:
                         raise SolverInputError(
-                            f"「{a.subject_name}」需要 {a.required_room_type} 類型場地,但學期內沒有"
+                            f"「{a.subject_name}」需要 {a.required_room_type} 類型場地,但學段內沒有"
                         )
                     continue
                 if not rooms:
                     raise SolverInputError(
-                        f"「{a.subject_name}」需要 {a.required_room_type} 類型場地,但學期內沒有"
+                        f"「{a.subject_name}」需要 {a.required_room_type} 類型場地,但學段內沒有"
                     )
                 ys = [self.m.new_bool_var(f"y{a.id}_{rid}") for rid in rooms]
-                self.m.add_exactly_one(ys)  # 一門課整學期固定一間教室
+                self.m.add_exactly_one(ys)  # 一門課整學段固定一間教室
                 for rid, yv in zip(rooms, ys, strict=True):
                     self.y[(a.id, rid)] = yv
 

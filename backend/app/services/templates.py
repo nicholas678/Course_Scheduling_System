@@ -75,7 +75,7 @@ def create_semester_from_template(
     start_date=None,
     end_date=None,
 ) -> Semester:
-    """建立學期並依範本帶入預設節次表。呼叫端負責 commit。"""
+    """建立學段並依範本帶入預設節次表。呼叫端負責 commit。"""
     template = get_template(template_key)
     if template is None:
         raise ValueError(f"未知的學制範本:{template_key}")

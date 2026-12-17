@@ -25,7 +25,7 @@ const message = useMessage()
 const semesters = ref<SemesterListItem[]>([])
 const sid = ref<number | null>(null)
 const semesterOptions = computed(() => semesters.value.map((s) => ({ label: s.label, value: s.id })))
-// 寒暑假輔導(v1.4.22)不比基本鐘點、不算超鐘點:上幾節就是幾節
+// 暑期輔導(v1.4.22)不比基本鐘點、不算超鐘點:上幾節就是幾節
 const tutoring = computed(() => semesters.value.find((s) => s.id === sid.value)?.is_tutoring ?? false)
 
 const classes = ref<ClassUnit[]>([])
@@ -326,12 +326,12 @@ function blockLabel(a: Assignment): string {
     <n-space align="center">
       <h1 style="margin: 0">配課管理</h1>
       <n-select
-        :value="sid" :options="semesterOptions" placeholder="選擇學期"
+        :value="sid" :options="semesterOptions" placeholder="選擇學段"
         style="width: 240px" @update:value="onSemesterChange"
       />
     </n-space>
 
-    <n-alert v-if="!sid" type="info">請先建立學期並於基礎資料建立班級、科目、教師。</n-alert>
+    <n-alert v-if="!sid" type="info">請先建立學段並於基礎資料建立班級、科目、教師。</n-alert>
 
     <div v-else class="layout">
       <!-- 主區:配課清單 -->
@@ -381,7 +381,7 @@ function blockLabel(a: Assignment): string {
 
         <n-card v-if="alternates.length" title="單雙週組" size="small" data-testid="alt-list">
           <n-text depth="3" style="display: block; margin-bottom: 8px">
-            同一格單週、雙週輪流上兩門課(學期第一週為單週)。單週、雙週各配一筆,節數與連堂要相同。
+            同一格單週、雙週輪流上兩門課(學段第一週為單週)。單週、雙週各配一筆,節數與連堂要相同。
           </n-text>
           <n-space vertical size="small">
             <n-space
@@ -440,7 +440,7 @@ function blockLabel(a: Assignment): string {
           <n-empty v-if="loads.length === 0" description="尚無教師" size="small" />
           <template v-else-if="tutoring">
             <n-text depth="3" style="font-size: 12px; display: block; margin-bottom: 4px">
-              寒暑假輔導不比基本鐘點、不算超鐘點,上幾節就是幾節。
+              暑期輔導不比基本鐘點、不算超鐘點,上幾節就是幾節。
             </n-text>
             <table class="data-table compact" data-testid="teacher-load-tutoring">
               <thead><tr><th>教師</th><th>每週節數</th></tr></thead>

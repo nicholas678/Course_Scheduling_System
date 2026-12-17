@@ -128,7 +128,7 @@ class TeacherWeekSheetsOut(BaseModel):
 
 
 class DailyBoardOut(BaseModel):
-    """今日看板:表頭(校名/日期/學期)供列印通知單直接使用。"""
+    """今日看板:表頭(校名/日期/學段)供列印通知單直接使用。"""
 
     date: _Date
     weekday: int

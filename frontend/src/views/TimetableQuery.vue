@@ -118,7 +118,7 @@ const defaultTable = computed(() => {
   const ts = data.value?.period_tables ?? []
   return ts.find((t) => t.is_default) ?? ts[0] ?? null
 })
-/** 班級視角用該班所屬節次表;教師/場地視角用學期預設表。 */
+/** 班級視角用該班所屬節次表;教師/場地視角用學段預設表。 */
 const activeTable = computed(() => {
   if (view.value === 'class' && classId.value) {
     const c = data.value?.classes.find((x) => x.id === classId.value)
@@ -347,7 +347,7 @@ const entries = computed<GridEntry[]>(() =>
       </n-space>
 
       <n-card size="small" data-testid="tq-grid">
-        <n-empty v-if="periods.length === 0" description="此學期尚無節次表" />
+        <n-empty v-if="periods.length === 0" description="此學段尚無節次表" />
         <TimetableGrid
           v-else
           :periods="periods" :num-weekdays="numWeekdays" :entries="entries" readonly

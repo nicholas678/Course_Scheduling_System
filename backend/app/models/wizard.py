@@ -18,7 +18,7 @@ class WizardState(Base):
     id: Mapped[int] = mapped_column(primary_key=True)  # 固定為 1
     current_step: Mapped[int] = mapped_column(Integer, default=0)  # 0..TOTAL_STEPS-1
     completed: Mapped[bool] = mapped_column(Boolean, default=False)
-    # 精靈過程中建立的學期(續作時沿用)
+    # 精靈過程中建立的學段(續作時沿用)
     semester_id: Mapped[int | None] = mapped_column(
         ForeignKey("semesters.id", ondelete="SET NULL"), nullable=True
     )

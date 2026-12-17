@@ -79,7 +79,7 @@ class TeacherOut(BaseModel):
 
 
 class BindableAccount(BaseModel):
-    """可供教師綁定的帳號(teacher 角色、於本學期尚未被綁定者)。"""
+    """可供教師綁定的帳號(teacher 角色、於本學段尚未被綁定者)。"""
 
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -164,7 +164,7 @@ class ClassUnitIn(BaseModel):
     department: str | None = Field(default=None, max_length=32)
     student_count: int | None = Field(default=None, ge=0)
     homeroom_teacher_id: int | None = None
-    period_table_id: int | None = None  # 空=用學期預設節次表
+    period_table_id: int | None = None  # 空=用學段預設節次表
 
 
 class ClassUnitOut(BaseModel):

@@ -92,7 +92,7 @@ def published_timetable(db: Session, semester_id: int) -> Timetable | None:
 
 
 class Availability:
-    """一個學期的可用性查詢器。批次撈好課表/請假/處置,供推薦引擎逐一比對。
+    """一個學段的可用性查詢器。批次撈好課表/請假/處置,供推薦引擎逐一比對。
 
     只建構一次、重複查詢:代課推薦要對全校教師逐一判斷同一個時段。
 
@@ -127,11 +127,11 @@ class Availability:
         self.semester_start = semester.start_date if semester else None
 
     def week_of(self, when: date | None) -> str | None:
-        """when 是單週還是雙週(學期第一週為單週);不知道日期時回 None。"""
+        """when 是單週還是雙週(學段第一週為單週);不知道日期時回 None。"""
         return week_parity(self.semester_start, when) if when else None
 
     def swaps(self) -> day_swaps.Calendar:
-        """這學期的上課日對調(v1.7.10)。"""
+        """這學段的上課日對調(v1.7.10)。"""
         if self._swaps is None:
             self._swaps = day_swaps.calendar_for(self.db, self.semester_id)
         return self._swaps

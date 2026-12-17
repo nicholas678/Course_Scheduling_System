@@ -141,7 +141,7 @@ class UnavailableHit:
 def unavailable_hits(db: Session, teacher: Teacher) -> list[UnavailableHit]:
     """這位教師在草稿與已發布課表中,落在「不可排」時段的課(#41)。
 
-    儲存時段規則之後呼叫:規則常是學期初憑印象設的,課表排好後再改,兩邊就可能矛盾。
+    儲存時段規則之後呼叫:規則常是學段初憑印象設的,課表排好後再改,兩邊就可能矛盾。
     封存的課表是歷史快照,不看。
     """
     blocked = {

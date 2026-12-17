@@ -86,7 +86,7 @@ TEMPLATE_DEFS: dict[str, dict] = {
             ("群科", "選填(技高填寫)", "機械科"),
             ("班主任", "選填,需為已建立的教師姓名", "王小明"),
             ("人數", "選填,數字", "35"),
-            ("節次表", "選填,需為已建立的節次表名稱;空白則用學期預設", "高中部節次表"),
+            ("節次表", "選填,需為已建立的節次表名稱;空白則用學段預設", "高中部節次表"),
         ],
     },
     "assignments": {
@@ -235,7 +235,7 @@ def _import_classes(db: Session, semester_id: int, file_bytes: bytes) -> ImportR
             select(PeriodTable).where(PeriodTable.semester_id == semester_id)
         )
     }
-    # 同學期班名唯一(M6-5)。檔案內重複、或與既有班級重複,都要當場說是哪一列,
+    # 同學段班名唯一(M6-5)。檔案內重複、或與既有班級重複,都要當場說是哪一列,
     # 不能讓它撞上 DB 約束變成一句看不懂的錯誤。
     existing_names = set(
         db.scalars(
@@ -255,7 +255,7 @@ def _import_classes(db: Session, semester_id: int, file_bytes: bytes) -> ImportR
             result.errors.append(f"第 {idx} 列:年級、班名、學制皆必填")
             continue
         if name in existing_names:
-            result.errors.append(f"第 {idx} 列:班名「{name}」在本學期重複")
+            result.errors.append(f"第 {idx} 列:班名「{name}」在本學段重複")
             continue
         existing_names.add(name)
         if track_label not in TRACK_BY_LABEL:

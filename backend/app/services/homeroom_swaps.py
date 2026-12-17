@@ -5,7 +5,7 @@
 換完之後班主任和班級在那兩個時段都還是有課,不會和其他老師、其他班撞課,也不會改變班主任
 每天的節數。剩下要檢查的是連堂、同班同科目每日上限、專科教室,沿用排課工作台的檢查。
 
-誰是班主任:這學期「學制為小學」的班級,班級設定裡的班主任。教師資料、班級班主任每學期各一份,
+誰是班主任:這學段「學制為小學」的班級,班級設定裡的班主任。教師資料、班級班主任每學段各一份,
 今年當班主任、明年不當,組長照常改班級的班主任欄位,權限就跟著變,不另設身分。
 """
 
@@ -62,7 +62,7 @@ def window_state(w: HomeroomWindow, now: datetime | None = None) -> str:
 
 # ── 誰是小學班主任 ─────────────────────
 def homeroom_classes(db: Session, user: User, semester_id: int) -> list[ClassUnit]:
-    """登入者這學期當班主任的小學班(教師資料停用、沒有綁定帳號的都不算)。"""
+    """登入者這學段當班主任的小學班(教師資料停用、沒有綁定帳號的都不算)。"""
     teacher = current_teacher(db, user, semester_id)
     if teacher is None or not teacher.is_active:
         return []

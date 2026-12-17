@@ -69,7 +69,7 @@ class Slip:
 
 @dataclass
 class Slips:
-    title: str                # 調課單「示範中學115學年第一學期」;代課單只有校名
+    title: str                # 調課單「示範中學115學年第一學段」;代課單只有校名
     kind: str = "swap"        # swap / substitute:決定紙本抬頭
     slips: list[Slip] = field(default_factory=list)
 
@@ -161,14 +161,14 @@ class Tables:
 
 
 def school_title(db: Session, semester_id: int | None = None) -> str:
-    """校名;給了學期就再接「115學年第一學期」(調課單紙本有,代課單沒有)。"""
+    """校名;給了學段就再接「115學年第一學段」(調課單紙本有,代課單沒有)。"""
     school = app_settings.school_name(db)
     sem = db.get(Semester, semester_id) if semester_id else None
     if sem is None:
         return school
     if sem.is_tutoring:  # v1.4.22:「115學年暑期輔導」
         return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度{TERM_NAMES[sem.term]}"
-    return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度第{_TERM_CN.get(sem.term, str(sem.term))}學期"
+    return f"{school} {sem.academic_year + 1911}-{sem.academic_year + 1912}學年度第{_TERM_CN.get(sem.term, str(sem.term))}學段"
 
 
 def assemble(

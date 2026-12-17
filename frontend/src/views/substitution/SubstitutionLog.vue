@@ -38,7 +38,7 @@ const covers = ref<CoverLog[]>([]) // 代班主任紀錄(v1.4.0):以天為單位
 const loading = ref(false)
 
 // 後端的保護性上限(substitution_log.MAX_ROWS)。取到剛好這麼多筆,幾乎必然是被截斷了——
-// 不講的話,組長會以為「這學期就只有這些紀錄」,而看不見的那些正是他要找的舊資料。
+// 不講的話,組長會以為「這學段就只有這些紀錄」,而看不見的那些正是他要找的舊資料。
 const MAX_ROWS = 1000
 const truncated = computed(() => entries.value.length >= MAX_ROWS)
 
@@ -139,7 +139,7 @@ function statusType(e: LogEntry): string {
     <n-space align="center" :wrap="true">
       <n-select
         :value="sid" :options="semesterOptions" style="width: 200px"
-        placeholder="選擇學期" @update:value="onSemesterChange"
+        placeholder="選擇學段" @update:value="onSemesterChange"
       />
       <n-select
         v-model:value="teacherId" :options="teacherOptions" clearable filterable

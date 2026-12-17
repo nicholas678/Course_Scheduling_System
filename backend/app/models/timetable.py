@@ -1,6 +1,6 @@
 """課表版本與格位 model。
 
-Timetable:同學期可多份草稿(draft)並存,僅一份 published(見 architecture.md D4)。
+Timetable:同學段可多份草稿(draft)並存,僅一份 published(見 architecture.md D4)。
 ScheduleEntry:一筆配課排入的格位(weekday × period_no,span 表連堂佔用節數)。
 跑班群組的多筆配課同時排在同一時段(H7),以「同 scheduling_unit 的多筆 entry」表達。
 唯一性(教師/班級/場地同時段不重複)由 conflict_checker 於應用層驗證,不設 DB 約束
@@ -21,7 +21,7 @@ from app.models.basedata import Room
 
 class TimetableStatus(enum.StrEnum):
     draft = "draft"          # 草稿(可多份)
-    published = "published"  # 已發布(同學期至多一份)
+    published = "published"  # 已發布(同學段至多一份)
     archived = "archived"    # 已封存
 
 

@@ -91,7 +91,7 @@ def _school_pdfs(db: Session, semester_id: int, view: str, *, split: bool):
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(e)) from e
     if not items:
         what = "在職教師" if view == "teacher" else "班級"
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"這學期沒有{what},沒有課表可以匯出")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"這學段沒有{what},沒有課表可以匯出")
     try:
         pdfs = job_queue.render_export_set(
             [tex.grid_to_html(g, meta) for _, g in items], split=split)

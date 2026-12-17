@@ -271,7 +271,7 @@ def build(db: Session, semester_id: int, on: date, weeks: int = 1) -> TeacherWee
         raise TeacherWeekError(f"一次最多 {MAX_WEEKS} 週")
     timetable = published_timetable(db, semester_id)
     if timetable is None:
-        raise TeacherWeekError("此學期尚無已發布的課表")
+        raise TeacherWeekError("此學段尚無已發布的課表")
     semester = db.get(Semester, semester_id)
 
     b = Builder(db, semester_id)
@@ -299,5 +299,5 @@ def build(db: Session, semester_id: int, on: date, weeks: int = 1) -> TeacherWee
         if week.rows:
             result.weeks.append(week)
     if not result.weeks:
-        raise TeacherWeekError("這段期間沒有任何課(可能是假日、停課、不在學期內,或課表尚未排入)")
+        raise TeacherWeekError("這段期間沒有任何課(可能是假日、停課、不在學段內,或課表尚未排入)")
     return result

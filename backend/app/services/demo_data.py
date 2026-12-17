@@ -8,7 +8,7 @@
 教師名冊、應授節數、以及「哪位老師教哪一班的哪一科」都是推算出來的,
 改 JSON 裡的人數,配課會自動重新平衡。
 
-只在空學期上執行(呼叫端負責擋)。
+只在空學段上執行(呼叫端負責擋)。
 """
 
 import json
@@ -160,7 +160,7 @@ def _pick_teacher(pool: list[_TeacherPlan]) -> _TeacherPlan:
 
 
 def generate(db: Session, spec: dict | None = None) -> DemoSummary:
-    """建立整所示範學校。呼叫端負責確認學期是空的,並負責 commit。"""
+    """建立整所示範學校。呼叫端負責確認學段是空的,並負責 commit。"""
     spec = spec or load_spec()
     classes = _class_names(spec)
     class_names = [name for _, name in classes]
@@ -168,7 +168,7 @@ def generate(db: Session, spec: dict | None = None) -> DemoSummary:
     # 校名一併設好。先前只能改 .env 再重啟,示範資料的校名對不上很突兀。
     settings_service.save_school_name(db, spec["school_name"])
 
-    # ── 學期與節次表(沿用既有的學制範本,示範資料不另造一套)──
+    # ── 學段與節次表(沿用既有的學制範本,示範資料不另造一套)──
     semester = template_service.create_semester_from_template(
         db,
         academic_year=spec["academic_year"],
@@ -329,7 +329,7 @@ def generate(db: Session, spec: dict | None = None) -> DemoSummary:
 
 
 def semester_is_empty(db: Session, semester_id: int) -> bool:
-    """學期是否還沒有任何班級或教師——示範資料只能建在空學期上。"""
+    """學段是否還沒有任何班級或教師——示範資料只能建在空學段上。"""
     has_class = db.query(ClassUnit).filter(ClassUnit.semester_id == semester_id).first()
     has_teacher = db.query(Teacher).filter(Teacher.semester_id == semester_id).first()
     return has_class is None and has_teacher is None

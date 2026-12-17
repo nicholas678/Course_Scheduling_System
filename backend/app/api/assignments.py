@@ -46,7 +46,7 @@ editor = require_roles(Role.scheduler)
 def _require_semester(db: Session, semester_id: int) -> Semester:
     semester = db.get(Semester, semester_id)
     if semester is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     return semester
 
 
@@ -214,22 +214,22 @@ def _resolve_unit(db: Session, semester_id: int, body: AssignmentIn) -> Scheduli
     if body.class_id is not None:
         cu = db.get(ClassUnit, body.class_id)
         if cu is None or cu.semester_id != semester_id:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "班級無效或不屬於本學期")
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "班級無效或不屬於本學段")
         return svc.get_or_create_single_unit(db, cu)
     unit = db.get(SchedulingUnit, body.scheduling_unit_id or -1)
     if unit is None or unit.semester_id != semester_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "排課單位無效或不屬於本學期")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "排課單位無效或不屬於本學段")
     return unit
 
 
 def _validate_refs(db: Session, semester_id: int, body: AssignmentIn) -> None:
     subject = db.get(Subject, body.subject_id)
     if subject is None or subject.semester_id != semester_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "科目無效或不屬於本學期")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "科目無效或不屬於本學段")
     if body.room_id is not None:
         room = db.get(Room, body.room_id)
         if room is None or room.semester_id != semester_id:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "場地無效或不屬於本學期")
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "場地無效或不屬於本學段")
     teacher_ids = [t.teacher_id for t in body.teachers]
     found = db.scalars(
         select(Teacher.id).where(
@@ -237,7 +237,7 @@ def _validate_refs(db: Session, semester_id: int, body: AssignmentIn) -> None:
         )
     ).all()
     if set(found) != set(teacher_ids):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "教師清單含無效或跨學期的教師")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "教師清單含無效或跨學段的教師")
 
 
 def _check_week(db: Session, unit: SchedulingUnit, body: AssignmentIn, assignment_id: int | None):

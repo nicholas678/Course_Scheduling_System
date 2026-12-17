@@ -58,7 +58,7 @@ onMounted(async () => {
     </n-card>
 
     <n-card v-else-if="!loading">
-      <n-empty description="尚未建立任何學期資料">
+      <n-empty description="尚未建立任何學段資料">
         <template #extra>
           <n-button type="primary" @click="router.push({ name: 'wizard' })">
             前往設定精靈

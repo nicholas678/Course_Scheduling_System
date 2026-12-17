@@ -104,7 +104,7 @@ class GroupList:
 
 @dataclass
 class PatrolSheets:
-    title: str                # 「示範中學115學年第一學期」
+    title: str                # 「示範中學115學年第一學段」
     legend: str               # 紙本下方的記錄說明(各校代碼不同,可在系統管理修改)
     pages: list[PatrolPage] = field(default_factory=list)
     group_lists: list[GroupList] = field(default_factory=list)
@@ -400,7 +400,7 @@ def build(db: Session, semester_id: int, date_from: date, date_to: date) -> Patr
         raise PatrolError(f"一次最多列印 {MAX_DAYS} 天")
     timetable = published_timetable(db, semester_id)
     if timetable is None:
-        raise PatrolError("此學期尚無已發布的課表")
+        raise PatrolError("此學段尚無已發布的課表")
 
     by_table = classes_by_period_table(db, semester_id)
     multi = len(by_table) > 1

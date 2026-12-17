@@ -23,7 +23,7 @@ const trackOptions = (Object.keys(TRACK_LABELS) as ClassTrack[]).map((t) => ({
   label: TRACK_LABELS[t], value: t,
 }))
 const teacherOptions = computed(() => teachers.value.map((t) => ({ label: t.name, value: t.id })))
-// 僅當該學期有 ≥2 套節次表時才需要讓使用者為班級指定(混合學制)
+// 僅當該學段有 ≥2 套節次表時才需要讓使用者為班級指定(混合學制)
 const showPeriodTable = computed(() => periodTables.value.length >= 2)
 const periodTableOptions = computed(() =>
   periodTables.value.map((t) => ({ label: t.name + (t.is_default ? '(預設)' : ''), value: t.id })),
@@ -181,7 +181,7 @@ async function remove(c: ClassUnit) {
             data-testid="class-period-table"
             :options="periodTableOptions"
             clearable
-            placeholder="使用學期預設"
+            placeholder="使用學段預設"
           />
         </template>
         <n-text>人數(選填)</n-text>

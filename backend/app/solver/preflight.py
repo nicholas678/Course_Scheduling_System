@@ -322,7 +322,7 @@ def _check_rooms(problem: Problem, issues: list[Issue]) -> None:
 def candidate_rooms(problem: Problem, a: AssignmentSpec) -> tuple[RoomSpec, ...]:
     """該配課可用的場地。**必須與 model_builder._candidate_rooms 同義**——
 
-    pre-flight 若只看場地類型而不看「適用科目」,就會放行一個建模階段必然失敗的學期:
+    pre-flight 若只看場地類型而不看「適用科目」,就會放行一個建模階段必然失敗的學段:
     唯一的專科教室綁定「美術」,而「音樂」也要求專科教室 → 檢查說供給充足,
     solver 卻連模型都建不起來,衝突定位也找不到該場地,最後給出一份文不對題的報告。
     """

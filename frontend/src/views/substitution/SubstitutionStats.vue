@@ -161,7 +161,7 @@ function onExport() {
 }
 
 onMounted(async () => {
-  // 教師看不到 /semesters(管理權限),改用已發布學期清單
+  // 教師看不到 /semesters(管理權限),改用已發布學段清單
   semesters.value = canManage.value ? await listSemesters() : await publishedSemesters()
   if (!semesters.value.length) return
   const qsid = Number(route.query.semester_id)
@@ -177,7 +177,7 @@ onMounted(async () => {
     <n-space align="center" :wrap="true">
       <n-select
         :value="sid" :options="semesterOptions" style="width: 200px"
-        placeholder="選擇學期" @update:value="onSemesterChange"
+        placeholder="選擇學段" @update:value="onSemesterChange"
       />
       <n-radio-group :value="mode" size="small" data-testid="stats-mode" @update:value="onModeChange">
         <n-radio-button value="month">按月</n-radio-button>
@@ -218,7 +218,7 @@ onMounted(async () => {
     </n-space>
 
     <n-text v-if="mode === 'range'" depth="3" data-testid="stats-range-hint">
-      起訖兩天都算在內(例如每月 15 日結算,就選上個月 16 日到這個月 15 日)。只統計所選學期的紀錄。
+      起訖兩天都算在內(例如每月 15 日結算,就選上個月 16 日到這個月 15 日)。只統計所選學段的紀錄。
     </n-text>
 
     <n-alert v-if="error" type="warning" :bordered="false" data-testid="stats-error">

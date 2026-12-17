@@ -190,7 +190,7 @@ class Calendar:
 
 
 def calendar_for(db: Session, semester_id: int) -> Calendar:
-    """整個學期的對調(代課推薦、調課這類要查很多天的地方用)。"""
+    """整個學段的對調(代課推薦、調課這類要查很多天的地方用)。"""
     return Calendar(db, semester_id, date.min, date.max)
 
 

@@ -434,7 +434,7 @@ def _locked_cause(problem: Problem, tag: ConstraintTag, _config: SolverConfig) -
     tail = f"(共 {len(locked)} 格)" if len(locked) > 3 else ""
     return Cause(
         # 全校性的旋鈕沒有「某位教師」「某間場地」可指,scope_name 用旋鈕本身的名字,
-        # 學期名稱對讀報告的人毫無資訊。
+        # 學段名稱對讀報告的人毫無資訊。
         "H9", "semester", tag.scope_id, RELAXABLE_NAMES["H9"],
         f"來源草稿中被鎖定的格位與其他限制衝突:{sample}{tail}",
         "解除這些格位的鎖定,或改動與它們衝突的其他課",

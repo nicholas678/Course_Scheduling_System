@@ -54,7 +54,7 @@ def solver_preflight(
 ):
     """排課前置檢查:必要條件不成立時直接指出是誰、差幾節,不必等 solver 跑完才知道無解。"""
     if db.get(Semester, semester_id) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     problem = load_problem(db, semester_id)
     report = preflight.run(problem)
     return PreflightOut(
@@ -94,9 +94,9 @@ def get_constraint_config(
     db: Session = Depends(get_db),
     _: object = Depends(viewer),
 ):
-    """軟約束權重與可調參數;未設定過的學期回傳預設值。"""
+    """軟約束權重與可調參數;未設定過的學段回傳預設值。"""
     if db.get(Semester, semester_id) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     return _config_out(semester_id, load_config(db, semester_id))
 
 
@@ -108,7 +108,7 @@ def put_constraint_config(
     _: object = Depends(editor),
 ):
     if db.get(Semester, semester_id) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     unknown = set(body.weights) - set(DEFAULT_WEIGHTS)
     if unknown:
         raise HTTPException(

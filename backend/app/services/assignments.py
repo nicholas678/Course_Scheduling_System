@@ -54,7 +54,7 @@ def get_or_create_single_unit(db: Session, class_unit: ClassUnit) -> SchedulingU
 def create_group(
     db: Session, semester_id: int, name: str, class_ids: list[int]
 ) -> SchedulingUnit:
-    """建立跑班群組。驗證班級同屬本學期,且成員節次表一致(architecture.md D7 #4)。"""
+    """建立跑班群組。驗證班級同屬本學段,且成員節次表一致(architecture.md D7 #4)。"""
     classes = list(
         db.scalars(
             select(ClassUnit).where(
@@ -63,7 +63,7 @@ def create_group(
         )
     )
     if len(classes) != len(set(class_ids)):
-        raise DomainError("班級清單含無效或跨學期的班級")
+        raise DomainError("班級清單含無效或跨學段的班級")
     _require_same_period_table(db, classes)
     unit = SchedulingUnit(
         semester_id=semester_id, unit_type=SchedulingUnitType.group.value, name=name
@@ -85,7 +85,7 @@ def create_alternate(
     """
     cls = db.get(ClassUnit, class_id)
     if cls is None or cls.semester_id != semester_id:
-        raise DomainError("班級無效或不屬於本學期")
+        raise DomainError("班級無效或不屬於本學段")
     if not name:
         taken = set(db.scalars(
             select(SchedulingUnit.name).where(
@@ -166,7 +166,7 @@ def teacher_loads(db: Session, semester_id: int) -> list[dict]:
         select(Teacher).where(Teacher.semester_id == semester_id).order_by(Teacher.name)
     )
     limit = settings_service.max_overtime(db)
-    # 寒暑假輔導(v1.4.22)不管基本鐘點與超鐘點:上幾節給幾節
+    # 暑期輔導(v1.4.22)不管基本鐘點與超鐘點:上幾節給幾節
     semester = db.get(Semester, semester_id)
     tutoring = semester is not None and semester.is_tutoring
     out: list[dict] = []

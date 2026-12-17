@@ -1,4 +1,4 @@
-"""學期與節次表 API。
+"""學段與節次表 API。
 
 權限:讀取 = 教學組長/教務主任;寫入 = 教學組長(admin 一律通過)。
 """
@@ -43,7 +43,7 @@ editor = require_roles(Role.scheduler)
 def _get_semester(db: Session, semester_id: int) -> Semester:
     semester = db.get(Semester, semester_id)
     if semester is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     return semester
 
 
@@ -57,14 +57,14 @@ def _get_period_table(db: Session, table_id: int) -> PeriodTable:
 def _check_dates(
     db: Session, term: int, start: date | None, end: date | None, exclude_id: int | None = None
 ) -> None:
-    """寒暑假輔導(v1.4.22)要填起訖日期,且不能和其他學期重疊。
+    """暑期輔導(v1.4.22)要填起訖日期,且不能和其他學段重疊。
 
-    請假、代課是依日期落在哪個學期來判斷;輔導學期通常在學期進行中就先建好,
-    日期一重疊就分不清楚。只檢查「有一邊是輔導」的組合,一般學期之間照舊不擋。
+    請假、代課是依日期落在哪個學段來判斷;輔導學段通常在學段進行中就先建好,
+    日期一重疊就分不清楚。只檢查「有一邊是輔導」的組合,一般學段之間照舊不擋。
     """
     tutoring = term in TUTORING_TERMS
     if tutoring and (start is None or end is None):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "寒暑假輔導要填開始日與結束日")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "暑期輔導要填開始日與結束日")
     if start is None or end is None:
         return
     for other in db.scalars(select(Semester).where(Semester.id != (exclude_id or 0))):
@@ -76,7 +76,7 @@ def _check_dates(
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
                 f"日期和「{other.label}」({other.start_date:%Y/%m/%d}~{other.end_date:%Y/%m/%d})"
-                "重疊;寒暑假輔導的日期不能和其他學期重疊",
+                "重疊;暑期輔導的日期不能和其他學段重疊",
             )
 
 
@@ -105,7 +105,7 @@ def list_templates(_: object = Depends(viewer)) -> list[TemplateOut]:
     ]
 
 
-# ── 學期 ──────────────────────────────
+# ── 學段 ──────────────────────────────
 @router.get("/semesters", response_model=list[SemesterListItem])
 def list_semesters(db: Session = Depends(get_db), _: object = Depends(viewer)):
     return sorted_semesters(db.scalars(select(Semester)).all())
@@ -121,7 +121,7 @@ def create_semester(
         )
     )
     if exists:
-        raise HTTPException(status.HTTP_409_CONFLICT, "該學年度學期已存在")
+        raise HTTPException(status.HTTP_409_CONFLICT, "該學年度學段已存在")
     _check_dates(db, body.term, body.start_date, body.end_date)
 
     if body.template_key:
@@ -164,7 +164,7 @@ def copy_to_new_semester(
         )
     )
     if exists:
-        raise HTTPException(status.HTTP_409_CONFLICT, "目標學年度學期已存在")
+        raise HTTPException(status.HTTP_409_CONFLICT, "目標學年度學段已存在")
     _check_dates(db, body.term, body.start_date, body.end_date)
     if body.timetable and not body.assignments:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "要複製課表,配課也要一起複製")

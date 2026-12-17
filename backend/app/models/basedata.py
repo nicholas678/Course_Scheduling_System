@@ -1,6 +1,6 @@
 """基礎資料 model:教師、科目、場地、班級、教師時段規則。
 
-皆隸屬於某學期(semester_id 範圍,見 D3 學期快照)。
+皆隸屬於某學段(semester_id 範圍,見 D3 學段快照)。
 """
 
 import enum
@@ -77,7 +77,7 @@ class Subject(Base):
 
 class Teacher(Base):
     __tablename__ = "teachers"
-    # 一個帳號在同一學期至多綁定一位教師(user_id 為空時不受限,見 M2-0)
+    # 一個帳號在同一學段至多綁定一位教師(user_id 為空時不受限,見 M2-0)
     __table_args__ = (
         UniqueConstraint("semester_id", "user_id", name="uq_teachers_semester_user"),
     )
@@ -142,8 +142,8 @@ class Room(Base):
 
 class ClassUnit(Base):
     __tablename__ = "class_units"
-    # 同學期班名唯一(M6-5):衝突訊息、課表、匯出全都以班名指稱班級,
-    # 同學期兩個「301」會讓組長在畫面上分不出是哪一班。
+    # 同學段班名唯一(M6-5):衝突訊息、課表、匯出全都以班名指稱班級,
+    # 同學段兩個「301」會讓組長在畫面上分不出是哪一班。
     __table_args__ = (
         UniqueConstraint("semester_id", "name", name="uq_class_units_semester_name"),
     )
@@ -160,7 +160,7 @@ class ClassUnit(Base):
     homeroom_teacher_id: Mapped[int | None] = mapped_column(
         ForeignKey("teachers.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    # 所屬節次表(空=用學期預設表);支援完全中學/附設小學部等多套節次表情境
+    # 所屬節次表(空=用學段預設表);支援完全中學/附設小學部等多套節次表情境
     period_table_id: Mapped[int | None] = mapped_column(
         ForeignKey("period_tables.id", ondelete="SET NULL"), nullable=True, index=True
     )

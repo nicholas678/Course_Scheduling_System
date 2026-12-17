@@ -61,7 +61,7 @@ const loadError = ref('')
 // 代課名單先列前幾位(v1.7.6,組長回報「頁面有夠長」);其他按「顯示全部」或直接打名字找
 const CANDIDATE_PAGE = 8
 const showAllCandidates = ref(false)
-// 已結束而且都處理完的假單先收起來(v1.7.6):整學期的假單一直累積,越到學期末越長
+// 已結束而且都處理完的假單先收起來(v1.7.6):整學段的假單一直累積,越到學段末越長
 const hideDone = ref(true)
 // 這次打開頁面處理過的假單:處理完最後一節不要當場消失(組長會以為沒存到)
 const touchedLeaveIds = ref<Set<number>>(new Set())
@@ -806,14 +806,14 @@ function candidateTagType(c: Candidate): string {
 
 <template>
   <!-- 視窗要放在 n-space 外面:n-space 會把每個子節點包一層沒有 key 的 div,假單卡片數量一變,
-       視窗就跟著換位置重掛,正式建置下會關不掉(v1.2.14 在「學期與節次表」踩過)。 -->
+       視窗就跟著換位置重掛,正式建置下會關不掉(v1.2.14 在「學段與節次表」踩過)。 -->
   <div>
     <n-space vertical size="large">
       <n-space align="center">
         <h2 style="margin: 0">調代課處理</h2>
         <n-select
           :value="sid" :options="semesterOptions" style="width: 220px"
-          placeholder="選擇學期" @update:value="onSemesterChange"
+          placeholder="選擇學段" @update:value="onSemesterChange"
         />
         <n-button v-if="sid" type="primary" ghost data-testid="sub-new-swap" @click="openNewSwap">
           新增調課(未請假)
@@ -824,7 +824,7 @@ function candidateTagType(c: Candidate): string {
         </n-space>
       </n-space>
 
-      <n-empty v-if="!sid" description="請先建立學期" />
+      <n-empty v-if="!sid" description="請先建立學段" />
       <n-empty v-else-if="!activeLeaves.length" description="目前沒有待處理的請假" />
 
       <template v-else>

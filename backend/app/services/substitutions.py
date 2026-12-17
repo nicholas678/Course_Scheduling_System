@@ -322,7 +322,7 @@ def _validate_swap(
       ① 乙 在甲請假那節有空(沒課、沒請假、沒被安排代別班)
       ② swap_entry 確實是乙在已發布課表裡的課,且 swap_date 是那節課真的會上的日子;
          連堂格位以 swap_period_no 指定換其中哪一節(空 = 第一節)
-      ③ 甲 在 swap_date 那節有空;乙那節沒請假、也沒已經換給別人;日期在學期內且還沒上過
+      ③ 甲 在 swap_date 那節有空;乙那節沒請假、也沒已經換給別人;日期在學段內且還沒上過
     任一不成立即拒絕並指名道姓。
     """
     if handler is None:
@@ -459,7 +459,7 @@ def _validate_triangle(
     for entry, when, no in ((mid, tri_date, mid_no), (makeup, swap_date, makeup_no)):
         if checker.out_of_reach(entry, when, no):
             raise SubstitutionError(
-                f"{when} {_entry_period_name(av, entry, no)} 已經上過或不在學期內,無法調課")
+                f"{when} {_entry_period_name(av, entry, no)} 已經上過或不在學段內,無法調課")
     reason = checker.mid_reason(handler, third, mid, tri_date, mid_no)
     if reason:
         raise SubstitutionError(f"{tri_date} {_entry_period_name(av, mid, mid_no)} {reason}")

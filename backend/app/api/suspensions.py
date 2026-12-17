@@ -53,7 +53,7 @@ def _apply(db: Session, s: ClassSuspension, body: SuspensionIn, semester: Semest
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"一筆停課最長 {MAX_DAYS} 天")
     if ((semester.start_date and body.start_date < semester.start_date)
             or (semester.end_date and body.end_date > semester.end_date)):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "停課日期要在學期期間內")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "停課日期要在學段期間內")
     if body.all_day:
         lo = hi = None
     else:
@@ -70,7 +70,7 @@ def _apply(db: Session, s: ClassSuspension, body: SuspensionIn, semester: Semest
         classes = list(db.scalars(
             select(ClassUnit).where(ClassUnit.id.in_(ids), ClassUnit.semester_id == semester.id)))
         if len(classes) != len(ids):
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "班級清單含無效或跨學期的班級")
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "班級清單含無效或跨學段的班級")
     s.start_date, s.end_date = body.start_date, body.end_date
     s.whole_school = body.whole_school
     s.classes = classes
@@ -115,7 +115,7 @@ def create_suspension(
 ) -> SuspensionSaved:
     semester = db.get(Semester, semester_id)
     if semester is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學期")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "找不到學段")
     s = ClassSuspension(semester_id=semester_id, created_by_name=user.username)
     _apply(db, s, body, semester)
     db.add(s)

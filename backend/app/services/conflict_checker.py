@@ -96,8 +96,8 @@ class _Checker:
         return self._default_table_cache[semester_id]
 
     def _table_for_class(self, class_id: int, semester_id: int, table_id: int | None) -> int | None:
-        """等同 resolve_period_table(指定表 → 回退學期預設表),但於單次檢查內快取,
-        避免每筆配課都重查一次學期預設表(check-conflict 需 <100ms)。"""
+        """等同 resolve_period_table(指定表 → 回退學段預設表),但於單次檢查內快取,
+        避免每筆配課都重查一次學段預設表(check-conflict 需 <100ms)。"""
         if class_id not in self._class_table_cache:
             self._class_table_cache[class_id] = (
                 table_id if table_id is not None else self._default_table_id(semester_id)
@@ -416,9 +416,9 @@ def check_conflict(
     移動既有格位時傳 ignore_entry_ids(被搬動的那幾格),使其不與自己相衝。
     room_id 為格位指定場地(空=沿用配課場地)。回傳空清單表示可放。
 
-    H10 的每日上限**必須與自動排課用同一個值**(學期的 constraint_config),
+    H10 的每日上限**必須與自動排課用同一個值**(學段的 constraint_config),
     否則同一張草稿會出現「自動排課排得出來、手動拖曳卻報違規」的雙軌判定。
-    未指定時自動讀取該學期設定。
+    未指定時自動讀取該學段設定。
     """
     if daily_subject_cap is None:
         daily_subject_cap = load_config(db, timetable.semester_id).daily_subject_cap

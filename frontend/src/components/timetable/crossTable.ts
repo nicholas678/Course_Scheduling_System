@@ -1,6 +1,6 @@
 // 跨節次表的格子要補上實際時間。
 //
-// 教師/場地課表只能照一套節次表(學期預設表)畫格線。中小學、完全中學的跨部教師,
+// 教師/場地課表只能照一套節次表(學段預設表)畫格線。中小學、完全中學的跨部教師,
 // 另一部的課會排在「同節次號」那一列,但實際時間不一樣(小學 40 分、中學 45 分)。
 // 不標出來,課表上的時間就是錯的。
 
@@ -27,7 +27,7 @@ interface EntryLike {
 
 const hhmm = (t: string) => t.slice(0, 5)
 
-/** 這一格所屬的節次表:班級指定的那套,沒指定就是學期預設表。 */
+/** 這一格所屬的節次表:班級指定的那套,沒指定就是學段預設表。 */
 function ownTable<P extends PeriodLike>(
   entry: EntryLike, classes: ClassLike[], tables: TableLike<P>[],
 ): TableLike<P> | undefined {
